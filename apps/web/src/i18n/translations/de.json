@@ -13725,7 +13725,17 @@
   "ec4bf0bce12d6b9c": "Wird verknüpft...",
   "3e42814d5a07cf27": "Verknüpfen",
   "2fa87a620c5db1e0": "Pull Request verknüpfen",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " möchte mergen in ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " möchte mergen in ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Maintainer-Zugriff konnte nicht gespeichert werden",
   "0132728080519974": [
     [
@@ -15297,7 +15307,14 @@
   "90084d8fffa782d8": "Von dir verknüpft",
   "d7ed527e069220cf": "Aus diesem Thread erstellt",
   "8f6d43742110dd63": "Vom Agenten verknüpft",
-  "a3d03da7c8b9912e": ["verknüpft", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "verknüpft",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Im Stack gefunden",
   "edd5611a96a67013": "Verworfen",
   "3d6039f3e56f6448": "Warte auf Status des Hosts",
@@ -15326,10 +15343,24 @@
   "5f029a6440de2840": "Verknüpfte Elemente nicht verfügbar",
   "f4c3f09d10b451b3": "Die Umgebung des Threads ist nicht verfügbar.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " verknüpft"], "other": [["count"], " verknüpft"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " verknüpft"],
+        "other": [["count"], " verknüpft"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " offen"], "other": [["count"], " offen"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " offen"],
+        "other": [["count"], " offen"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Beobachtet: Der Agent wird geweckt, wenn Checks fertig sind, jemand kommentiert oder der Branch Konflikte hat",
   "15a560968264b0ed": "Öffnen",
@@ -16020,7 +16051,16 @@
   "e05df18a60c4310e": "Gemeinsame Richtlinie",
   "1a242d5421628927": "Steuert, ob Hintergrundarbeit laufen darf, nachdem ein abonniertes Intervall ausgelöst wurde.",
   "77fdf9a4e5c0285d": "Status der Remote-Branches im Hintergrund aktualisieren.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "Sekunde", "other": "Sekunden" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "Sekunde",
+        "other": "Sekunden"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall für Anbieterzustand",
   "bae66b38e31db722": "Verfügbarkeit, Versionen und Anmeldestatus der Anbieter aktualisieren. Aktualisierungen des Modellkatalogs folgen den Update-Prüfungen der Anbieter.",
   "4105164e21ea3baf": "Energiemonitor des Hosts",
@@ -23523,5 +23563,50 @@
   "66825eec862c9c1c": "Schalte nur ein, was du ausprobieren möchtest. Du kannst alles hier später wieder ausschalten.",
   "454bb336dd9f898e": "Zurück",
   "0cba1f5dd57f69fe": "Verstanden",
-  "7fb7ec3e37bcad13": "Speichern fehlgeschlagen. Versuch es noch einmal."
+  "7fb7ec3e37bcad13": "Speichern fehlgeschlagen. Versuch es noch einmal.",
+  "a9ff5dbd7a6560dd": "Global agent rules",
+  "cc32260a32099cde": "agents.md claude.md gemini.md global rules instructions markdown sync backup",
+  "28603df0c317b455": "Provider rule targets",
+  "54f18ab7068c8a00": "claude codex cursor antigravity opencode kiro pi symlink conflict restore",
+  "bc8a80b073b7c898": "Synced",
+  "c98a1d2723b2317e": "Out of sync",
+  "d018016efa59ce5b": "Conflict",
+  "a8d684e2b438c2b2": "Symlink",
+  "c3438f20109d427c": "Foreign symlink",
+  "e2bb3b43072f2845": "Missing",
+  "43ff8d2583f6c4ed": "Global rules saved with skipped targets",
+  "066d2d32053c5014": [
+    ["_gt_1"],
+    " provider target(s) had external changes and were left untouched."
+  ],
+  "2e05fa0ae7166f50": "Global rules saved and synced",
+  "f4d8980c1613a0f8": "Global rules saved",
+  "d8f2861e8fde9e59": "Failed to save global rules",
+  "d2351147a73dc9a7": "Synced with skipped conflicts",
+  "41ac30dd7b43dfd3": [
+    ["_gt_1"],
+    " provider target(s) had external changes. Use Backup & sync to overwrite safely."
+  ],
+  "2df786469a0fc66a": "Backed up and synced rules",
+  "47fb82f773861dbd": "Global rules synced",
+  "6216ffc1023d8d71": "Sync blocked",
+  "69db95811a782ffc": "Failed to update sync preference",
+  "cd0e441f77104dfd": "Failed to update provider target",
+  "9a54aed31df26e99": "Backup restored",
+  "88b4dfd02815fa7e": "Failed to restore backup",
+  "559df3317fa1c4c1": "Canonical source:",
+  "c8322e63619ed9a9": "Edit ~/.agents/AGENTS.md once and sync safely to every supported coding agent.",
+  "1225e4947f288f28": "Unable to load global rules",
+  "41bcc33efba97e02": "Write your global Markdown instructions for coding agents...",
+  "0d5e97e33bcf7967": "Auto-sync on save",
+  "4b89425284e65a43": "Automatically update enabled provider files when saving ~/.agents/AGENTS.md. Externally edited files are never overwritten without confirmation.",
+  "a2b10529667c7b04": "Symlinks pointing to ~/.agents/AGENTS.md are preserved automatically. Force syncing a conflicting file always creates a .t3-backup first.",
+  "cc7aa34dc5cd67b7": "Unsaved draft",
+  "a6b1fe46d362fd3b": "Save & sync enabled",
+  "301c07986ed31a7b": "Sync enabled",
+  "7245a5d011cbbdf2": "Restore backup",
+  "1517025a0e27f6d1": "Backup & sync",
+  "24ff6e2760fd26d8": "Sync",
+  "9fffd3c9ec718346": "Discard unsaved global rules draft?",
+  "f0df89929a7a993e": "Your local edits in the editor have not been saved to ~/.agents/AGENTS.md yet. Discarding them will reload the version on disk."
 }

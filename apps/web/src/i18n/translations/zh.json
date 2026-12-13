@@ -7633,7 +7633,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ]
       }
@@ -12569,7 +12573,17 @@
   "ec4bf0bce12d6b9c": "正在关联…",
   "3e42814d5a07cf27": "关联",
   "2fa87a620c5db1e0": "关联 PR",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " 想要合并到 ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " 想要合并到 ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "无法保存维护者权限",
   "0132728080519974": [
     "复制 ",
@@ -14117,7 +14131,14 @@
   "90084d8fffa782d8": "由你关联",
   "d7ed527e069220cf": "从本会话创建",
   "8f6d43742110dd63": "由智能体关联",
-  "a3d03da7c8b9912e": ["关联于", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "关联于",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "在堆叠中发现",
   "edd5611a96a67013": "已忽略",
   "3d6039f3e56f6448": "等待托管平台状态",
@@ -14143,8 +14164,24 @@
   "4b45e056cfaefaf6": "从会话中忽略",
   "5f029a6440de2840": "已关联项不可用",
   "f4c3f09d10b451b3": "此会话的环境不可用。",
-  "d2645d42c8609ac7": [["count", "plural", { "other": ["已关联 ", ["count"], " 个"] }]],
-  "5b244ccb8a5d771e": [["count", "plural", { "other": [["count"], " 个开放"] }]],
+  "d2645d42c8609ac7": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已关联 ", ["count"], " 个"]
+      }
+    ]
+  ],
+  "5b244ccb8a5d771e": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个开放"]
+      }
+    ]
+  ],
   "106c1bf3308a8c33": "关注中：检查完成、有人评论或分支出现冲突时，智能体会被唤醒",
   "15a560968264b0ed": "打开",
   "a4e0e1e0bad3dcd8": "没有已关联的 PR",
@@ -14779,7 +14816,15 @@
   "e05df18a60c4310e": "共享策略",
   "1a242d5421628927": "控制后台任务达到设定间隔后是否允许运行。",
   "77fdf9a4e5c0285d": "在后台刷新远程分支状态。",
-  "f611fca39aa67e8f": [["count", "plural", { "other": "秒" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": "秒"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "提供方状态检查间隔",
   "bae66b38e31db722": "刷新提供方的可用状态、版本和认证状态。模型目录是否更新取决于“提供方更新检查”设置。",
   "4105164e21ea3baf": "主机电源监测",
@@ -21822,7 +21867,15 @@
   "1d0c0c1419decff5": "置顶",
   "aefb74928bd5de6a": "搞定",
   "4412f47232ce48f8": "移交",
-  "079c938b15263152": [["count", "plural", { "other": [["shown"], "个包含拉取请求的线程"] }]],
+  "079c938b15263152": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["shown"], "个包含拉取请求的线程"]
+      }
+    ]
+  ],
   "41c31c6ea26aba37": "整理",
   "cdba86ce40c29852": "交接",
   "1957ad8996a70911": [
@@ -21854,5 +21907,50 @@
   "66825eec862c9c1c": "只开启你想尝试的功能。之后可以随时在这里关闭。",
   "454bb336dd9f898e": "返回",
   "0cba1f5dd57f69fe": "我明白了",
-  "7fb7ec3e37bcad13": "无法保存，请重试。"
+  "7fb7ec3e37bcad13": "无法保存，请重试。",
+  "a9ff5dbd7a6560dd": "Global agent rules",
+  "cc32260a32099cde": "agents.md claude.md gemini.md global rules instructions markdown sync backup",
+  "28603df0c317b455": "Provider rule targets",
+  "54f18ab7068c8a00": "claude codex cursor antigravity opencode kiro pi symlink conflict restore",
+  "bc8a80b073b7c898": "Synced",
+  "c98a1d2723b2317e": "Out of sync",
+  "d018016efa59ce5b": "Conflict",
+  "a8d684e2b438c2b2": "Symlink",
+  "c3438f20109d427c": "Foreign symlink",
+  "e2bb3b43072f2845": "Missing",
+  "43ff8d2583f6c4ed": "Global rules saved with skipped targets",
+  "066d2d32053c5014": [
+    ["_gt_1"],
+    " provider target(s) had external changes and were left untouched."
+  ],
+  "2e05fa0ae7166f50": "Global rules saved and synced",
+  "f4d8980c1613a0f8": "Global rules saved",
+  "d8f2861e8fde9e59": "Failed to save global rules",
+  "d2351147a73dc9a7": "Synced with skipped conflicts",
+  "41ac30dd7b43dfd3": [
+    ["_gt_1"],
+    " provider target(s) had external changes. Use Backup & sync to overwrite safely."
+  ],
+  "2df786469a0fc66a": "Backed up and synced rules",
+  "47fb82f773861dbd": "Global rules synced",
+  "6216ffc1023d8d71": "Sync blocked",
+  "69db95811a782ffc": "Failed to update sync preference",
+  "cd0e441f77104dfd": "Failed to update provider target",
+  "9a54aed31df26e99": "Backup restored",
+  "88b4dfd02815fa7e": "Failed to restore backup",
+  "559df3317fa1c4c1": "Canonical source:",
+  "c8322e63619ed9a9": "Edit ~/.agents/AGENTS.md once and sync safely to every supported coding agent.",
+  "1225e4947f288f28": "Unable to load global rules",
+  "41bcc33efba97e02": "Write your global Markdown instructions for coding agents...",
+  "0d5e97e33bcf7967": "Auto-sync on save",
+  "4b89425284e65a43": "Automatically update enabled provider files when saving ~/.agents/AGENTS.md. Externally edited files are never overwritten without confirmation.",
+  "a2b10529667c7b04": "Symlinks pointing to ~/.agents/AGENTS.md are preserved automatically. Force syncing a conflicting file always creates a .t3-backup first.",
+  "cc7aa34dc5cd67b7": "Unsaved draft",
+  "a6b1fe46d362fd3b": "Save & sync enabled",
+  "301c07986ed31a7b": "Sync enabled",
+  "7245a5d011cbbdf2": "Restore backup",
+  "1517025a0e27f6d1": "Backup & sync",
+  "24ff6e2760fd26d8": "Sync",
+  "9fffd3c9ec718346": "Discard unsaved global rules draft?",
+  "f0df89929a7a993e": "Your local edits in the editor have not been saved to ~/.agents/AGENTS.md yet. Discarding them will reload the version on disk."
 }

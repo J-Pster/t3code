@@ -7,6 +7,14 @@ import {
 } from "./orchestrationV2.ts";
 import { OrchestrationDispatchCommandError } from "./orchestrationDispatch.ts";
 import {
+  GlobalRulesError,
+  GlobalRulesRestoreBackupInput,
+  GlobalRulesSaveContentInput,
+  GlobalRulesSnapshot,
+  GlobalRulesSyncTargetsInput,
+  GlobalRulesUpdatePreferencesInput,
+} from "./globalRules.ts";
+import {
   AgentMcpServers,
   AgentToolsList,
   AgentToolsListError,
@@ -659,6 +667,11 @@ export const WS_METHODS = {
   serverUpdateSettings: "server.updateSettings",
   serverDiscoverSourceControl: "server.discoverSourceControl",
   serverCheckSecretSource: "server.checkSecretSource",
+  globalRulesGetSnapshot: "globalRules.getSnapshot",
+  globalRulesSaveContent: "globalRules.saveContent",
+  globalRulesSyncTargets: "globalRules.syncTargets",
+  globalRulesUpdatePreferences: "globalRules.updatePreferences",
+  globalRulesRestoreBackup: "globalRules.restoreBackup",
   serverSearchAcpRegistry: "server.searchAcpRegistry",
   serverPrepareAcpRegistryAgent: "server.prepareAcpRegistryAgent",
   serverUninstallAcpRegistryManagedBinary: "server.uninstallAcpRegistryManagedBinary",
@@ -1184,6 +1197,36 @@ const WsServerCheckSecretSourceRpc = Rpc.make(WS_METHODS.serverCheckSecretSource
   payload: Schema.Struct({ source: SecretReference }),
   success: SecretSourceCheckResult,
   error: EnvironmentAuthorizationError,
+});
+
+const WsGlobalRulesGetSnapshotRpc = Rpc.make(WS_METHODS.globalRulesGetSnapshot, {
+  payload: Schema.Struct({}),
+  success: GlobalRulesSnapshot,
+  error: Schema.Union([GlobalRulesError, EnvironmentAuthorizationError]),
+});
+
+const WsGlobalRulesSaveContentRpc = Rpc.make(WS_METHODS.globalRulesSaveContent, {
+  payload: GlobalRulesSaveContentInput,
+  success: GlobalRulesSnapshot,
+  error: Schema.Union([GlobalRulesError, EnvironmentAuthorizationError]),
+});
+
+const WsGlobalRulesSyncTargetsRpc = Rpc.make(WS_METHODS.globalRulesSyncTargets, {
+  payload: GlobalRulesSyncTargetsInput,
+  success: GlobalRulesSnapshot,
+  error: Schema.Union([GlobalRulesError, EnvironmentAuthorizationError]),
+});
+
+const WsGlobalRulesUpdatePreferencesRpc = Rpc.make(WS_METHODS.globalRulesUpdatePreferences, {
+  payload: GlobalRulesUpdatePreferencesInput,
+  success: GlobalRulesSnapshot,
+  error: Schema.Union([GlobalRulesError, EnvironmentAuthorizationError]),
+});
+
+const WsGlobalRulesRestoreBackupRpc = Rpc.make(WS_METHODS.globalRulesRestoreBackup, {
+  payload: GlobalRulesRestoreBackupInput,
+  success: GlobalRulesSnapshot,
+  error: Schema.Union([GlobalRulesError, EnvironmentAuthorizationError]),
 });
 
 const WsServerSearchAcpRegistryRpc = Rpc.make(WS_METHODS.serverSearchAcpRegistry, {
@@ -2771,6 +2814,11 @@ export const WsRpcGroup = RpcGroup.make(
   WsPeerLinksPairLinkRpc,
   WsServerDiscoverSourceControlRpc,
   WsServerCheckSecretSourceRpc,
+  WsGlobalRulesGetSnapshotRpc,
+  WsGlobalRulesSaveContentRpc,
+  WsGlobalRulesSyncTargetsRpc,
+  WsGlobalRulesUpdatePreferencesRpc,
+  WsGlobalRulesRestoreBackupRpc,
   WsServerSearchAcpRegistryRpc,
   WsServerPrepareAcpRegistryAgentRpc,
   WsServerUninstallAcpRegistryManagedBinaryRpc,

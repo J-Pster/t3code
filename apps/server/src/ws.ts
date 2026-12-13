@@ -22,6 +22,7 @@ import * as PeerClientPairing from "./peer/PeerClientPairing.ts";
 import * as PeerLinkRequests from "./peer/PeerLinkRequests.ts";
 import * as PeerLinks from "./peer/PeerLinks.ts";
 import * as PeerThreadRelay from "./peer/PeerThreadRelay.ts";
+import * as GlobalRulesService from "./rules/GlobalRulesService.ts";
 import * as ThreadHandoff from "./peer/handoff/ThreadHandoff.ts";
 
 import * as DateTime from "effect/DateTime";
@@ -104,6 +105,7 @@ import {
   ProjectSearchEntriesError,
   ProjectWriteFileError,
   ProjectMutationError,
+  GlobalRulesError,
   ProviderUploadFeedbackError,
   ProviderSetupError,
   RelayClientInstallFailedError,
@@ -2202,6 +2204,20 @@ export const layerWsRpc = (
       const peerThreadRelay = yield* PeerThreadRelay.PeerThreadRelay;
       const peerClientPairing = yield* PeerClientPairing.PeerClientPairing;
       const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
+      const globalRulesOption = yield* Effect.serviceOption(GlobalRulesService.GlobalRulesService);
+      const requireGlobalRules = () =>
+        Effect.fromOption(globalRulesOption).pipe(
+          Effect.tapError((cause) =>
+            Effect.logDebug("GlobalRulesService is not provided", { cause }),
+          ),
+          Effect.mapError(
+            () =>
+              new GlobalRulesError({
+                code: "storage_error",
+                detail: "Global rules service is not available on this server.",
+              }),
+          ),
+        );
       const startup = yield* ServerRuntimeStartup.ServerRuntimeStartup;
       const workspaceEntries = yield* WorkspaceEntries.WorkspaceEntries;
       const workspaceFolders = yield* WorkspaceFolders.WorkspaceFolders;
@@ -4784,6 +4800,16 @@ export const layerWsRpc = (
               Stream.concat(Stream.make(latest), changes),
             ),
           ),
+        [WS_METHODS.globalRulesGetSnapshot]: () =>
+          Effect.flatMap(requireGlobalRules(), (service) => service.getSnapshot()),
+        [WS_METHODS.globalRulesSaveContent]: (input) =>
+          Effect.flatMap(requireGlobalRules(), (service) => service.saveContent(input)),
+        [WS_METHODS.globalRulesSyncTargets]: (input) =>
+          Effect.flatMap(requireGlobalRules(), (service) => service.syncTargets(input)),
+        [WS_METHODS.globalRulesUpdatePreferences]: (input) =>
+          Effect.flatMap(requireGlobalRules(), (service) => service.updatePreferences(input)),
+        [WS_METHODS.globalRulesRestoreBackup]: (input) =>
+          Effect.flatMap(requireGlobalRules(), (service) => service.restoreBackup(input)),
       });
       const splitHandlers: Pick<typeof handlers, SplitWsRpc["_tag"]> = handlers;
       const otherHandlers: Pick<typeof handlers, Exclude<ServerWsRpc, SplitWsRpc>["_tag"]> =
@@ -4817,6 +4843,7 @@ export const layer = Layer.unwrap(
     const peerThreadRelay = yield* PeerThreadRelay.PeerThreadRelay;
     const peerClientPairing = yield* PeerClientPairing.PeerClientPairing;
     const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
+    const globalRulesOption = yield* Effect.serviceOption(GlobalRulesService.GlobalRulesService);
     const sql = yield* SqlClient.SqlClient;
     return HttpRouter.add(
       "GET",
@@ -4939,6 +4966,11 @@ export const layer = Layer.unwrap(
               Layer.provide(Layer.succeed(PeerThreadRelay.PeerThreadRelay, peerThreadRelay)),
               Layer.provide(Layer.succeed(PeerClientPairing.PeerClientPairing, peerClientPairing)),
               Layer.provide(Layer.succeed(ThreadHandoff.ThreadHandoff, threadHandoff)),
+              Layer.provide(
+                Option.isSome(globalRulesOption)
+                  ? Layer.succeed(GlobalRulesService.GlobalRulesService, globalRulesOption.value)
+                  : Layer.empty,
+              ),
               Layer.provide(
                 SourceControlDiscovery.layer.pipe(
                   Layer.provide(
