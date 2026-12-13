@@ -443,6 +443,8 @@
     " needs a path under body, headers or query, and a value."
   ],
   "56bee13ecd65205d": "Stored securely, never shown to the agent",
+  "ae5217891f33d8de": "Agent access for 24h",
+  "e2e8254c030c566c": "Hidden from agent",
   "8e204ff0a93b163a": "Kept out of chat, in a private file this agent's commands can read for 24 hours",
   "a378af4be3c2c500": "Kept out of chat, in private files this agent's commands can read for 24 hours",
   "a5d0450a81e31cfa": "Paste the secret",
@@ -7803,29 +7805,6 @@
   "6392f9e0f61ae70c": "No projects yet",
   "19df05d390e2c3ae": "Show all projects",
   "84fa7d3765db7e84": "No threads yet",
-  "57f6a7a84e965183": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " request"],
-        "other": [["count"], " requests"]
-      }
-    ],
-    " waiting longer than ",
-    ["thresholdSeconds"],
-    "s."
-  ],
-  "f9bc0acb1ca61d7a": "Hide requests",
-  "6e31427d97fded16": "Show requests",
-  "c53fad41bd81565b": "Some requests are slow",
-  "66a2c5194e53910c": [
-    "Started ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "5a1318ba39deca58": [
     {
       "i": 1,
@@ -8235,8 +8214,41 @@
     },
     " more in Linked items"
   ],
-  "56f37ff8ca568059": "stack",
-  "6831e9a46cbd8939": "chain",
+  "4d6f7abb7c73b034": "Stack",
+  "0c48e9d021669ff5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
+          ]
+        ],
+        "other": [
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "change requests",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
+          ]
+        ]
+      }
+    ]
+  ],
   "3326a14ee3ac5341": "Add to chat",
   "54346cbaeca965aa": "Copy",
   "e210444d674a40d1": "Paste",
@@ -9487,6 +9499,9 @@
   "a8175464e9a87042": "More approval options",
   "6c11f1262e9345cf": "Show the question and its options",
   "8d81f55316b149aa": "Hide the question and its options",
+  "4664bc74668eba7f": "Question",
+  "495fcf43280549d1": [["provider"], " needs an answer"],
+  "f2491d1cd8ba6272": "The agent needs an answer",
   "2b5e43938bc6c7cf": "Dismiss question without answering",
   "22fd06b218d9da8a": "Submitting...",
   "90fb00d7799dd2a1": "Submit",
@@ -13358,7 +13373,17 @@
   "ec4bf0bce12d6b9c": "Linking...",
   "3e42814d5a07cf27": "Link",
   "2fa87a620c5db1e0": "Link pull request",
-  "49c4ec00e1d9271b": "Attach a pull request to this thread by its URL, or by its number for this thread's repository.",
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " wants to merge into ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Could not save maintainer access",
   "0132728080519974": [
     "Failed to copy ",
@@ -15031,6 +15056,14 @@
   "90084d8fffa782d8": "Linked by you",
   "d7ed527e069220cf": "Created from this thread",
   "8f6d43742110dd63": "Linked by the agent",
+  "a3d03da7c8b9912e": [
+    "linked",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Found in the stack",
   "edd5611a96a67013": "Dismissed",
   "3d6039f3e56f6448": "Waiting for host state",
@@ -15061,22 +15094,23 @@
   "4b45e056cfaefaf6": "Dismiss from thread",
   "5f029a6440de2840": "Linked items unavailable",
   "f4c3f09d10b451b3": "The thread's environment is not available.",
-  "7079fde621bea037": [
+  "d2645d42c8609ac7": [
     [
-      "openCount",
+      "count",
       "plural",
       {
-        "one": [["openCount"], " open"],
-        "other": [["openCount"], " open"]
+        "one": [["count"], " linked"],
+        "other": [["count"], " linked"]
       }
-    ],
-    " · ",
+    ]
+  ],
+  "5b244ccb8a5d771e": [
     [
-      "linkCount",
+      "count",
       "plural",
       {
-        "one": [["linkCount"], " linked"],
-        "other": [["linkCount"], " linked"]
+        "one": [["count"], " open"],
+        "other": [["count"], " open"]
       }
     ]
   ],
@@ -15165,6 +15199,7 @@
   "1b604ba15b1939c0": "Open on host",
   "90affb45e8855742": ["Open on ", ["host"]],
   "3e8600bbd366d3b6": "Copy link",
+  "dbffeb94bb6f66bb": "Copy other",
   "6a3ad942ccef649c": "Could not copy the link",
   "aa33f1bf18961089": "Review requested",
   "01ae2533bad86ff9": "Authored",
@@ -15191,6 +15226,12 @@
   "573791b020560b33": "All checks have passed",
   "0e5132973ebc16b0": "Some checks were not successful",
   "9aac6b5a4c32e535": "Some checks haven't completed yet",
+  "f123603fdca4349c": "Checks failing",
+  "f73f0112ae73e143": "Your review",
+  "a96d64f451f486ff": "Checks running",
+  "c4da46c1c7f9360f": "Review required",
+  "8bab2d861adc005b": "Ready to merge",
+  "6b283ade3bc91978": "Checks passing",
   "444097f14feb63c5": "Approved",
   "1c995f89461b6918": "Approved earlier changes",
   "359dba03e38fe003": "Changes requested earlier changes",
@@ -15753,7 +15794,16 @@
   "e05df18a60c4310e": "Shared policy",
   "1a242d5421628927": "Controls whether background work may run after a subscribed interval fires.",
   "77fdf9a4e5c0285d": "Refresh remote branch status in the background.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "second", "other": "seconds" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "second",
+        "other": "seconds"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Provider health interval",
   "bae66b38e31db722": "Refresh provider availability, versions, and auth state. Model catalog updates follow Provider update checks.",
   "4105164e21ea3baf": "Host power monitor",
@@ -17270,9 +17320,9 @@
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Group sidebar threads into project folders. Pinned threads stay on top, and Snoozed and Settled stay below the folders.",
   "ccc1e5c173b087a2": "Boring sidebar (group by project)",
-  "450a2adc716f74ab": "Keep this machine's related threads together in the sidebar, with threads from other projects and machines. Its agents can read and change groups. Turn it on for each machine. While off, its threads keep their groups but nothing shows them.",
+  "163de303cac06994": "In the sidebar, choose Add to group… or Move to group… (under Organize if shown). Forks and agent-started threads join automatically. Subagents stay separate.",
   "2f50aa20dc2b1bf0": "Thread groups",
-  "cb6e8342b756a092": "beta group related threads sidebar machines",
+  "5e44213d3518a6cd": "beta group related threads sidebar machines add to group move to group organize by topic projects forks subagents",
   "d15c3375b72fa1de": "Show folder threads on two lines: the title, then the items you place on the sidebar thread card in Appearance.",
   "6601877529f4e924": "Two-line folder rows",
   "53d1365efb943e75": "Share a thread with a guest who watches it live in a browser and sends messages you approve. Sign in to T3 Connect to use guest links.",
@@ -21126,7 +21176,6 @@
   "975137f883225ea8": "Only folders can be added as projects",
   "b1334089f58d4000": "Drop files on a thread to attach them.",
   "ba96aa0a018ba351": "Drop folders to add projects",
-  "48fd5559566d388a": "Dismiss notice",
   "8331636ba4228be0": [["agent"], " (shared)"],
   "c153f5c952ec25fd": [["count"], " machines need attention"],
   "dbf65348c52b51c2": [["count"], " machines are low on memory"],
@@ -22010,6 +22059,7 @@
   "28b61d66af6934a2": "Cache read",
   "8a51da6d48b38844": "Cache write",
   "0d0ebe731397aaf5": "Output",
+  "df402692553d8fd4": "Other output",
   "d1d1a52cef61e4ec": "Standard",
   "713e62905a105d79": "Fast",
   "b451c62a2d45932a": "Ultrafast",
@@ -23102,7 +23152,6 @@
   "3929694003d683ca": "Delete…",
   "fcdec2506ba52c87": "Organize",
   "73d28359cd450c43": "Rename…",
-  "5d17cc8341b19ee1": "Thread link",
   "1d0c0c1419decff5": "Pin",
   "aefb74928bd5de6a": "Settle",
   "4412f47232ce48f8": "Hand off",
@@ -23147,5 +23196,109 @@
   "66825eec862c9c1c": "Turn on only what you want to try. You can turn any of them off here later.",
   "454bb336dd9f898e": "Go back",
   "0cba1f5dd57f69fe": "I understand",
-  "7fb7ec3e37bcad13": "Couldn't save. Try again."
+  "7fb7ec3e37bcad13": "Couldn't save. Try again.",
+  "a46d35103ced8962": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Checked project policy ", ["count"], " time"],
+        "other": ["Checked project policy ", ["count"], " times"]
+      }
+    ]
+  ],
+  "99fb54c9eea2cbe6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to check project policy ", ["count"], " time"],
+        "other": ["Tried to check project policy ", ["count"], " times"]
+      }
+    ]
+  ],
+  "766062ce754f640f": "Project policy & guardrails",
+  "a5ede96e53577a15": "policy guardrails rules allow ask deny approvals peer guard pre-push git hook security",
+  "b1fc394467052771": "Policy approvals",
+  "cb4b5d9dd37ff270": "pending approval requests grant deny policy gate",
+  "f8d80fa61e197061": "Policy rules",
+  "14812ecee258b57d": "glob pattern rule file write shell exec git mutation network critical setting",
+  "e7809c1a9b7e57e5": "Peer Guard & critical settings",
+  "790678ab7a8c8ac7": "peer guard privilege escalation destructive git delegation remote peer protected setting prefixes",
+  "fa0c90174fd5cfea": "Git pre-push guard hooks",
+  "24e62d68d8bb4eba": "pre-push git hook protected branch force push guard",
+  "158d69822d78606f": "Policy guard hook installed",
+  "7cb202b9bde59849": "Unable to install guard hook",
+  "d0b919aeac26b65a": "Not a Git repo",
+  "938eb5130d2b20ac": "Active (T3 pre-push)",
+  "1b4249ea14898f99": "Custom hook present",
+  "2a183b8dcd3216ea": "File write",
+  "a7f74bdea3013ef3": "Shell execution",
+  "2ad5db28bdab8cf2": "Git mutation",
+  "0704bbdbdf2014e1": "Peer delegation",
+  "be177a794f051b3f": "Critical setting",
+  "a4620bf76d66be52": "Allow",
+  "75210f2d853895c9": "Ask approval",
+  "ec88119e5d2dfbe2": "Global",
+  "a41edd4f758b6465": "Rule name and pattern are required",
+  "07afe0134d1497a5": "Select a project for project-scoped rules",
+  "42a96a463450a5b6": "Policy rule updated",
+  "fb585c9413c5c1a8": "Policy rule created",
+  "9603b5b5983771a8": "Failed to save policy rule",
+  "de3b1e1e233fe613": "Policy rule deleted",
+  "172ecf26220c6f40": "Failed to delete policy rule",
+  "3978729fcb04467b": "Failed to update Peer Guard",
+  "20fa4dad056cd877": "At least one protected setting prefix is required",
+  "d1a04f2de6adc8ad": "Protected setting prefixes saved",
+  "3b3a49f2153d1d44": "Failed to update protected setting prefixes",
+  "cdbb1531d6b00c4d": "Approval granted",
+  "d4981e1d3f3d5a4c": "Approval denied",
+  "b837eba15c1638cf": "Unable to process approval",
+  "727ca118d2b4c130": "Choose project",
+  "7bd2d9daa2953586": "Enforce action rules, Peer Guard checks, approval gates, and Git pre-push hooks across agents.",
+  "c93052606791b3f9": "Unable to load policy",
+  "28a6f12ccddf0941": "Pending approvals",
+  "de890066086eabd4": "No actions are currently waiting for policy approval.",
+  "b69677d055ba8476": "Rules match glob wildcards (*, ?), prefix boundaries, or contains:<text>. Higher priority rules run first.",
+  "fb62894c909a3af5": "priority",
+  "4b1614cd5da17e44": "Delete rule",
+  "ab7f74b7cc5affbd": "No custom policy rules",
+  "e7995ae0d3ce18eb": "Add a global or project rule to allow, deny, or require approval for specific paths, commands, or Git mutations.",
+  "8df9d001b14a9b82": "Built-in guardrails enforced on agent delegation and non-user edits to sensitive configuration namespaces.",
+  "0e50d13f91f3959c": "Enable Peer Guard",
+  "b97e6bfe3ef6016b": "Inspect delegated subagent and peer tasks before execution.",
+  "03dce37ee6157e49": "Block privilege escalation",
+  "c64cef7d3f2932c4": "Deny delegations requesting full-access when the calling thread runs in a restricted mode.",
+  "ff2d1fe4b9d5f8de": "Block destructive Git delegation",
+  "ca68826508639db7": "Deny delegated tasks containing force pushes, hard resets, branch -D on main/master, or --no-verify.",
+  "2baefbefc5e217b0": "Require approval for remote peers",
+  "16e19715726f11dc": "Queue an approval request before delegating a task to a linked remote environment.",
+  "1bc2e774ec73206d": "Protected setting prefixes",
+  "28d73e45c8ba6b7c": "Comma-separated setting namespaces that require user approval when modified by an agent.",
+  "4cf92a7b3b083852": "policy., vault., security.",
+  "fea53b9d7e8d4531": "Install a T3-managed pre-push hook to block force pushes and direct pushes to main or master unless T3_ALLOW_PROTECTED_PUSH=1 is set.",
+  "4532923d6ee14316": "No projects registered",
+  "89426157d77830b8": "Add a Git project in this environment to install a pre-push guard hook.",
+  "1cf99614177e8bee": "Recent policy audit",
+  "2a0677f6a832d8a3": "Latest policy evaluations and approval decisions recorded on this environment.",
+  "954fdf8e5308d2fc": "Block force push",
+  "ec132ff3e64c625f": "git push --force* or *.env",
+  "8c8dcaec163dc323": "Explain why this action is restricted",
+  "789059dc112f1fa9": "Replace hook",
+  "ab629fa19efbb2e5": "Update hook",
+  "512ea7710e962e06": "Install hook",
+  "17894372adb439a9": "Add rule",
+  "2469a3084ae74a00": "0 pending",
+  "93bc0ebd5d02244c": "Edit policy rule",
+  "476d0bbfa2494157": "New policy rule",
+  "fe507655ba539268": "Define what action pattern to match and whether to allow, ask approval, or deny.",
+  "ceee5226a7db257e": "Rule name",
+  "5932e39f562fbbdf": "Scope",
+  "f809264e08dbdbe2": "Global",
+  "b694460cc381f3c8": "Action kind",
+  "f9753f832062e2b1": "Pattern",
+  "c5d1771a84191f08": "Decision",
+  "db89367b182189de": "Priority",
+  "080bf44bb8b37df7": "Reason (optional)",
+  "71877d9d9ece8d12": "Create rule"
 }

@@ -490,6 +490,8 @@
     " wymaga ścieżki w sekcji body, headers lub query oraz wartości."
   ],
   "56bee13ecd65205d": "Przechowywane bezpiecznie, nigdy niewidoczne dla agenta",
+  "ae5217891f33d8de": "Dostęp agenta 24 h",
+  "e2e8254c030c566c": "Ukryte przed agentem",
   "8e204ff0a93b163a": "Przechowywane poza czatem, w prywatnym pliku, który polecenia tego agenta mogą odczytać przez 24 godziny",
   "a378af4be3c2c500": "Przechowywane poza czatem, w prywatnych plikach, które polecenia tego agenta mogą odczytać przez 24 godziny",
   "a5d0450a81e31cfa": "Wklej sekret",
@@ -8716,28 +8718,6 @@
   "6392f9e0f61ae70c": "Nie ma jeszcze projektów",
   "19df05d390e2c3ae": "Pokaż wszystkie projekty",
   "84fa7d3765db7e84": "Nie ma jeszcze wątków",
-  "57f6a7a84e965183": [
-    [
-      "count",
-      "plural",
-      {
-        "few": [["count"], " żądania czekają dłużej niż ", ["thresholdSeconds"], " s."],
-        "many": [["count"], " żądań czeka dłużej niż ", ["thresholdSeconds"], " s."],
-        "one": [["count"], " żądanie czeka dłużej niż ", ["thresholdSeconds"], " s."],
-        "other": [["count"], " żądań czeka dłużej niż ", ["thresholdSeconds"], " s."]
-      }
-    ]
-  ],
-  "f9bc0acb1ca61d7a": "Ukryj żądania",
-  "6e31427d97fded16": "Pokaż żądania",
-  "c53fad41bd81565b": "Niektóre żądania są wolne",
-  "66a2c5194e53910c": [
-    "Rozpoczęto ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "5a1318ba39deca58": [
     {
       "i": 1,
@@ -9269,8 +9249,67 @@
     },
     " więcej w Powiązanych elementach"
   ],
-  "56f37ff8ca568059": "stos",
-  "6831e9a46cbd8939": "łańcuch",
+  "4d6f7abb7c73b034": "Stos",
+  "0c48e9d021669ff5": [
+    [
+      "count",
+      "plural",
+      {
+        "few": [
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "change requesty",
+              "mr": "merge requesty",
+              "other": "pull requesty"
+            }
+          ]
+        ],
+        "many": [
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "change requestów",
+              "mr": "merge requestów",
+              "other": "pull requestów"
+            }
+          ]
+        ],
+        "one": [
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
+          ]
+        ],
+        "other": [
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "change requesta",
+              "mr": "merge requesta",
+              "other": "pull requesta"
+            }
+          ]
+        ]
+      }
+    ]
+  ],
   "3326a14ee3ac5341": "Dodaj do czatu",
   "54346cbaeca965aa": "Kopiuj",
   "e210444d674a40d1": "Wklej",
@@ -10595,6 +10634,9 @@
   "a8175464e9a87042": "Więcej opcji zatwierdzenia",
   "6c11f1262e9345cf": "Pokaż pytanie i jego opcje",
   "8d81f55316b149aa": "Ukryj pytanie i jego opcje",
+  "4664bc74668eba7f": "Pytanie",
+  "495fcf43280549d1": [["provider"], " potrzebuje odpowiedzi"],
+  "f2491d1cd8ba6272": "Agent potrzebuje odpowiedzi",
   "2b5e43938bc6c7cf": "Zamknij pytanie bez udzielania odpowiedzi",
   "22fd06b218d9da8a": "Przesyłanie...",
   "90fb00d7799dd2a1": "Prześlij",
@@ -14692,7 +14734,17 @@
   "ec4bf0bce12d6b9c": "Podlinkowywanie...",
   "3e42814d5a07cf27": "Podlinkuj",
   "2fa87a620c5db1e0": "Podlinkuj pull requesta",
-  "49c4ec00e1d9271b": "Dołącz pull request do tego wątku przez jego adres URL lub numer w repozytorium tego wątku.",
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " chce scalić do ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Nie udało się zapisać dostępu opiekuna",
   "0132728080519974": [
     "Nie udało się skopiować linku do ",
@@ -16538,6 +16590,14 @@
   "90084d8fffa782d8": "Powiązane przez Ciebie",
   "d7ed527e069220cf": "Utworzone z tego wątku",
   "8f6d43742110dd63": "Powiązane przez agenta",
+  "a3d03da7c8b9912e": [
+    "powiązano",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Znalezione w stacku",
   "edd5611a96a67013": "Odrzucone",
   "3d6039f3e56f6448": "Oczekiwanie na stan hosta",
@@ -16569,26 +16629,27 @@
   "4b45e056cfaefaf6": "Odrzuć z wątku",
   "5f029a6440de2840": "Powiązane elementy są niedostępne",
   "f4c3f09d10b451b3": "Środowisko tego wątku jest niedostępne.",
-  "7079fde621bea037": [
+  "d2645d42c8609ac7": [
     [
-      "openCount",
+      "count",
       "plural",
       {
-        "few": [["openCount"], " otwarte"],
-        "many": [["openCount"], " otwartych"],
-        "one": [["openCount"], " otwarte"],
-        "other": [["openCount"], " otwartych"]
+        "few": [["count"], " powiązane"],
+        "many": [["count"], " powiązanych"],
+        "one": [["count"], " powiązany"],
+        "other": [["count"], " powiązanego"]
       }
-    ],
-    " · ",
+    ]
+  ],
+  "5b244ccb8a5d771e": [
     [
-      "linkCount",
+      "count",
       "plural",
       {
-        "few": [["linkCount"], " powiązane"],
-        "many": [["linkCount"], " powiązanych"],
-        "one": [["linkCount"], " powiązane"],
-        "other": [["linkCount"], " powiązanych"]
+        "few": [["count"], " otwarte"],
+        "many": [["count"], " otwartych"],
+        "one": [["count"], " otwarty"],
+        "other": [["count"], " otwartego"]
       }
     ]
   ],
@@ -16677,6 +16738,7 @@
   "1b604ba15b1939c0": "Otwórz na hoście",
   "90affb45e8855742": ["Otwórz na ", ["host"]],
   "3e8600bbd366d3b6": "Kopiuj link",
+  "dbffeb94bb6f66bb": "Kopiuj inne",
   "6a3ad942ccef649c": "Nie udało się skopiować linku",
   "aa33f1bf18961089": "Zażądano przeglądu",
   "01ae2533bad86ff9": "Autorstwo",
@@ -16703,6 +16765,12 @@
   "573791b020560b33": "Wszystkie sprawdzenia zakończyły się powodzeniem",
   "0e5132973ebc16b0": "Niektóre sprawdzenia nie zakończyły się powodzeniem",
   "9aac6b5a4c32e535": "Niektóre sprawdzenia jeszcze się nie zakończyły",
+  "f123603fdca4349c": "Kontrole nie przechodzą",
+  "f73f0112ae73e143": "Twój przegląd",
+  "a96d64f451f486ff": "Kontrole w toku",
+  "c4da46c1c7f9360f": "Wymagany przegląd",
+  "8bab2d861adc005b": "Gotowe do scalenia",
+  "6b283ade3bc91978": "Kontrole przechodzą",
   "444097f14feb63c5": "Zatwierdzono",
   "1c995f89461b6918": "Zatwierdził wcześniejsze zmiany",
   "359dba03e38fe003": "Zażądał zmian we wcześniejszych zmianach",
@@ -17299,7 +17367,12 @@
     [
       "count",
       "plural",
-      { "few": "sekundy", "many": "sekund", "one": "sekunda", "other": "sekundy" }
+      {
+        "few": "sekundy",
+        "many": "sekund",
+        "one": "sekunda",
+        "other": "sekundy"
+      }
     ]
   ],
   "ec045fc4902f8611": "Interwał sprawdzania stanu dostawcy",
@@ -18900,9 +18973,9 @@
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Grupuj wątki panelu bocznego w foldery projektów. Przypięte wątki zostają na górze, a Uśpione i Dokończone pod folderami.",
   "ccc1e5c173b087a2": "Nieciekawy panel boczny (grupowanie po projekcie)",
-  "450a2adc716f74ab": "Trzymaj powiązane wątki tego komputera razem na pasku bocznym, z wątkami z innych projektów i komputerów. Jego agenci mogą odczytywać i zmieniać grupy. Włącz to dla każdego komputera. Gdy jest wyłączone, jego wątki zachowują grupy, ale nic ich nie pokazuje.",
+  "163de303cac06994": "Na pasku bocznym wybierz „Dodaj do grupy…” lub „Przenieś do grupy…” (w „Uporządkuj”, jeśli jest widoczne). Forki i wątki uruchomione przez agenta dołączają automatycznie. Subagenci pozostają osobno.",
   "2f50aa20dc2b1bf0": "Grupy wątków",
-  "cb6e8342b756a092": "beta grupa powiązane wątki panel boczny komputery",
+  "5e44213d3518a6cd": "beta grupa powiązane wątki panel boczny komputery dodaj do grupy przenieś do grupy organizuj uporządkuj według tematu projekty forki subagenci",
   "d15c3375b72fa1de": "Pokazuj wątki w folderach w dwóch wierszach: tytuł, a pod nim elementy, które umieścisz na karcie wątku na pasku bocznym w sekcji Wygląd.",
   "6601877529f4e924": "Wiersze folderów w dwóch liniach",
   "53d1365efb943e75": "Udostępnij wątek gościowi, który ogląda go na żywo w przeglądarce i wysyła wiadomości przez Ciebie zatwierdzane. Zaloguj się do T3 Connect, aby korzystać z linków gości.",
@@ -22925,7 +22998,6 @@
   "975137f883225ea8": "Tylko foldery można dodawać jako projekty",
   "b1334089f58d4000": "Upuść pliki na wątek, aby je załączyć.",
   "ba96aa0a018ba351": "Upuść foldery, aby dodać projekty",
-  "48fd5559566d388a": "Odrzuć powiadomienie",
   "8331636ba4228be0": [["agent"], " (współdzielony)"],
   "c153f5c952ec25fd": [
     [
@@ -23934,6 +24006,7 @@
   "28b61d66af6934a2": "Odczyt cache",
   "8a51da6d48b38844": "Zapis cache",
   "0d0ebe731397aaf5": "Wyjście",
+  "df402692553d8fd4": "Pozostałe wyjście",
   "d1d1a52cef61e4ec": "Standard",
   "713e62905a105d79": "Szybki",
   "b451c62a2d45932a": "Ultra szybki",
@@ -25050,7 +25123,6 @@
   "3929694003d683ca": "Usuń…",
   "fcdec2506ba52c87": "Uporządkuj",
   "73d28359cd450c43": "Zmień nazwę…",
-  "5d17cc8341b19ee1": "Link do wątku",
   "1d0c0c1419decff5": "Przypnij",
   "aefb74928bd5de6a": "Dokończ",
   "4412f47232ce48f8": "Przekaż",
@@ -25097,5 +25169,109 @@
   "66825eec862c9c1c": "Włącz tylko to, co chcesz wypróbować. Każdą z nich możesz później wyłączyć tutaj.",
   "454bb336dd9f898e": "Wróć",
   "0cba1f5dd57f69fe": "Rozumiem",
-  "7fb7ec3e37bcad13": "Nie udało się zapisać. Spróbuj ponownie."
+  "7fb7ec3e37bcad13": "Nie udało się zapisać. Spróbuj ponownie.",
+  "a46d35103ced8962": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Checked project policy ", ["count"], " time"],
+        "other": ["Checked project policy ", ["count"], " times"]
+      }
+    ]
+  ],
+  "99fb54c9eea2cbe6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to check project policy ", ["count"], " time"],
+        "other": ["Tried to check project policy ", ["count"], " times"]
+      }
+    ]
+  ],
+  "766062ce754f640f": "Project policy & guardrails",
+  "a5ede96e53577a15": "policy guardrails rules allow ask deny approvals peer guard pre-push git hook security",
+  "b1fc394467052771": "Policy approvals",
+  "cb4b5d9dd37ff270": "pending approval requests grant deny policy gate",
+  "f8d80fa61e197061": "Policy rules",
+  "14812ecee258b57d": "glob pattern rule file write shell exec git mutation network critical setting",
+  "e7809c1a9b7e57e5": "Peer Guard & critical settings",
+  "790678ab7a8c8ac7": "peer guard privilege escalation destructive git delegation remote peer protected setting prefixes",
+  "fa0c90174fd5cfea": "Git pre-push guard hooks",
+  "24e62d68d8bb4eba": "pre-push git hook protected branch force push guard",
+  "158d69822d78606f": "Policy guard hook installed",
+  "7cb202b9bde59849": "Unable to install guard hook",
+  "d0b919aeac26b65a": "Not a Git repo",
+  "938eb5130d2b20ac": "Active (T3 pre-push)",
+  "1b4249ea14898f99": "Custom hook present",
+  "2a183b8dcd3216ea": "File write",
+  "a7f74bdea3013ef3": "Shell execution",
+  "2ad5db28bdab8cf2": "Git mutation",
+  "0704bbdbdf2014e1": "Peer delegation",
+  "be177a794f051b3f": "Critical setting",
+  "a4620bf76d66be52": "Allow",
+  "75210f2d853895c9": "Ask approval",
+  "ec88119e5d2dfbe2": "Global",
+  "a41edd4f758b6465": "Rule name and pattern are required",
+  "07afe0134d1497a5": "Select a project for project-scoped rules",
+  "42a96a463450a5b6": "Policy rule updated",
+  "fb585c9413c5c1a8": "Policy rule created",
+  "9603b5b5983771a8": "Failed to save policy rule",
+  "de3b1e1e233fe613": "Policy rule deleted",
+  "172ecf26220c6f40": "Failed to delete policy rule",
+  "3978729fcb04467b": "Failed to update Peer Guard",
+  "20fa4dad056cd877": "At least one protected setting prefix is required",
+  "d1a04f2de6adc8ad": "Protected setting prefixes saved",
+  "3b3a49f2153d1d44": "Failed to update protected setting prefixes",
+  "cdbb1531d6b00c4d": "Approval granted",
+  "d4981e1d3f3d5a4c": "Approval denied",
+  "b837eba15c1638cf": "Unable to process approval",
+  "727ca118d2b4c130": "Choose project",
+  "7bd2d9daa2953586": "Enforce action rules, Peer Guard checks, approval gates, and Git pre-push hooks across agents.",
+  "c93052606791b3f9": "Unable to load policy",
+  "28a6f12ccddf0941": "Pending approvals",
+  "de890066086eabd4": "No actions are currently waiting for policy approval.",
+  "b69677d055ba8476": "Rules match glob wildcards (*, ?), prefix boundaries, or contains:<text>. Higher priority rules run first.",
+  "fb62894c909a3af5": "priority",
+  "4b1614cd5da17e44": "Delete rule",
+  "ab7f74b7cc5affbd": "No custom policy rules",
+  "e7995ae0d3ce18eb": "Add a global or project rule to allow, deny, or require approval for specific paths, commands, or Git mutations.",
+  "8df9d001b14a9b82": "Built-in guardrails enforced on agent delegation and non-user edits to sensitive configuration namespaces.",
+  "0e50d13f91f3959c": "Enable Peer Guard",
+  "b97e6bfe3ef6016b": "Inspect delegated subagent and peer tasks before execution.",
+  "03dce37ee6157e49": "Block privilege escalation",
+  "c64cef7d3f2932c4": "Deny delegations requesting full-access when the calling thread runs in a restricted mode.",
+  "ff2d1fe4b9d5f8de": "Block destructive Git delegation",
+  "ca68826508639db7": "Deny delegated tasks containing force pushes, hard resets, branch -D on main/master, or --no-verify.",
+  "2baefbefc5e217b0": "Require approval for remote peers",
+  "16e19715726f11dc": "Queue an approval request before delegating a task to a linked remote environment.",
+  "1bc2e774ec73206d": "Protected setting prefixes",
+  "28d73e45c8ba6b7c": "Comma-separated setting namespaces that require user approval when modified by an agent.",
+  "4cf92a7b3b083852": "policy., vault., security.",
+  "fea53b9d7e8d4531": "Install a T3-managed pre-push hook to block force pushes and direct pushes to main or master unless T3_ALLOW_PROTECTED_PUSH=1 is set.",
+  "4532923d6ee14316": "No projects registered",
+  "89426157d77830b8": "Add a Git project in this environment to install a pre-push guard hook.",
+  "1cf99614177e8bee": "Recent policy audit",
+  "2a0677f6a832d8a3": "Latest policy evaluations and approval decisions recorded on this environment.",
+  "954fdf8e5308d2fc": "Block force push",
+  "ec132ff3e64c625f": "git push --force* or *.env",
+  "8c8dcaec163dc323": "Explain why this action is restricted",
+  "789059dc112f1fa9": "Replace hook",
+  "ab629fa19efbb2e5": "Update hook",
+  "512ea7710e962e06": "Install hook",
+  "17894372adb439a9": "Add rule",
+  "2469a3084ae74a00": "0 pending",
+  "93bc0ebd5d02244c": "Edit policy rule",
+  "476d0bbfa2494157": "New policy rule",
+  "fe507655ba539268": "Define what action pattern to match and whether to allow, ask approval, or deny.",
+  "ceee5226a7db257e": "Rule name",
+  "5932e39f562fbbdf": "Scope",
+  "f809264e08dbdbe2": "Global",
+  "b694460cc381f3c8": "Action kind",
+  "f9753f832062e2b1": "Pattern",
+  "c5d1771a84191f08": "Decision",
+  "db89367b182189de": "Priority",
+  "080bf44bb8b37df7": "Reason (optional)",
+  "71877d9d9ece8d12": "Create rule"
 }

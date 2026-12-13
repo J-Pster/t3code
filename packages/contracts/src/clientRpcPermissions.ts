@@ -113,6 +113,13 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.threadHandoffAdopt]: AuthOrchestrationOperateScope,
   // Send stores and sends a report from a thread's turn: the bar of running that thread.
   [WS_METHODS.agentFeedbackAnswerRequest]: AuthOrchestrationOperateScope,
+  // Project Policy mutations and approvals govern agent permissions and guard hooks.
+  [WS_METHODS.policyUpsertRule]: AuthProvidersManageScope,
+  [WS_METHODS.policyDeleteRule]: AuthProvidersManageScope,
+  [WS_METHODS.policyUpdatePeerGuard]: AuthProvidersManageScope,
+  [WS_METHODS.policyEvaluateAction]: AuthProvidersManageScope,
+  [WS_METHODS.policyDecideApproval]: AuthProvidersManageScope,
+  [WS_METHODS.policyInstallGuardHook]: AuthProvidersManageScope,
 } as const;
 export type ClientGuardedRpcTag = keyof typeof CLIENT_GUARDED_RPC_SCOPES;
 
@@ -147,6 +154,15 @@ export function clientRpcRequiredScopes(
   }
   // Checking a secret source resolves a caller-named reference and applies it to providers.
   if (method === WS_METHODS.serverCheckSecretSource) {
+    return [AuthSettingsWriteScope, AuthProvidersManageScope];
+  }
+  if (
+    method === WS_METHODS.policyUpsertRule ||
+    method === WS_METHODS.policyDeleteRule ||
+    method === WS_METHODS.policyUpdatePeerGuard ||
+    method === WS_METHODS.policyDecideApproval ||
+    method === WS_METHODS.policyInstallGuardHook
+  ) {
     return [AuthSettingsWriteScope, AuthProvidersManageScope];
   }
   return Object.hasOwn(CLIENT_GUARDED_RPC_SCOPES, method)
