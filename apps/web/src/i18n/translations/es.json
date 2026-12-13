@@ -473,6 +473,8 @@
     " necesita una ruta dentro de body, headers o query, y un valor."
   ],
   "56bee13ecd65205d": "Guardado de forma segura, nunca se muestra al agente",
+  "ae5217891f33d8de": "Acceso del agente 24 h",
+  "e2e8254c030c566c": "Oculto para el agente",
   "8e204ff0a93b163a": "Fuera del chat, en un archivo privado que los comandos de este agente pueden leer durante 24 horas",
   "a378af4be3c2c500": "Fuera del chat, en archivos privados que los comandos de este agente pueden leer durante 24 horas",
   "a5d0450a81e31cfa": "Pega el secreto",
@@ -7942,29 +7944,6 @@
   "6392f9e0f61ae70c": "Aún no hay proyectos",
   "19df05d390e2c3ae": "Mostrar todos los proyectos",
   "84fa7d3765db7e84": "Aún no hay hilos",
-  "57f6a7a84e965183": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " solicitud lleva"],
-        "other": [["count"], " solicitudes llevan"]
-      }
-    ],
-    " esperando más de ",
-    ["thresholdSeconds"],
-    " s."
-  ],
-  "f9bc0acb1ca61d7a": "Ocultar solicitudes",
-  "6e31427d97fded16": "Mostrar solicitudes",
-  "c53fad41bd81565b": "Algunas solicitudes van lentas",
-  "66a2c5194e53910c": [
-    "Iniciado ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "5a1318ba39deca58": [
     {
       "i": 1,
@@ -8374,8 +8353,41 @@
     },
     " más en Elementos vinculados"
   ],
-  "56f37ff8ca568059": "pila",
-  "6831e9a46cbd8939": "cadena",
+  "4d6f7abb7c73b034": "Pila",
+  "0c48e9d021669ff5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "solicitud de cambios",
+              "mr": "merge request",
+              "other": "pull request"
+            }
+          ]
+        ],
+        "other": [
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "solicitudes de cambios",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
+          ]
+        ]
+      }
+    ]
+  ],
   "3326a14ee3ac5341": "Añadir al chat",
   "54346cbaeca965aa": "Copiar",
   "e210444d674a40d1": "Pegar",
@@ -9630,6 +9642,9 @@
   "a8175464e9a87042": "Más opciones de aprobación",
   "6c11f1262e9345cf": "Mostrar la pregunta y sus opciones",
   "8d81f55316b149aa": "Ocultar la pregunta y sus opciones",
+  "4664bc74668eba7f": "Pregunta",
+  "495fcf43280549d1": [["provider"], " necesita una respuesta"],
+  "f2491d1cd8ba6272": "El agente necesita una respuesta",
   "2b5e43938bc6c7cf": "Descartar la pregunta sin responder",
   "22fd06b218d9da8a": "Enviando...",
   "90fb00d7799dd2a1": "Enviar",
@@ -13569,7 +13584,17 @@
   "ec4bf0bce12d6b9c": "Vinculando...",
   "3e42814d5a07cf27": "Vincular",
   "2fa87a620c5db1e0": "Vincular pull request",
-  "49c4ec00e1d9271b": "Adjunta una pull request a este hilo por su URL, o por su número para el repositorio de este hilo.",
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " quiere fusionar en ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "No se pudo guardar el acceso de los mantenedores",
   "0132728080519974": [
     "No se pudo copiar el enlace de la ",
@@ -15219,6 +15244,14 @@
   "90084d8fffa782d8": "Vinculada por ti",
   "d7ed527e069220cf": "Creada desde este hilo",
   "8f6d43742110dd63": "Vinculada por el agente",
+  "a3d03da7c8b9912e": [
+    "vinculada",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Encontrada en la pila",
   "edd5611a96a67013": "Descartada",
   "3d6039f3e56f6448": "Esperando el estado del host",
@@ -15250,22 +15283,23 @@
   "4b45e056cfaefaf6": "Descartar del hilo",
   "5f029a6440de2840": "Elementos vinculados no disponibles",
   "f4c3f09d10b451b3": "El entorno del hilo no está disponible.",
-  "7079fde621bea037": [
+  "d2645d42c8609ac7": [
     [
-      "openCount",
+      "count",
       "plural",
       {
-        "one": [["openCount"], " abierta"],
-        "other": [["openCount"], " abiertas"]
+        "one": [["count"], " vinculada"],
+        "other": [["count"], " vinculadas"]
       }
-    ],
-    " · ",
+    ]
+  ],
+  "5b244ccb8a5d771e": [
     [
-      "linkCount",
+      "count",
       "plural",
       {
-        "one": [["linkCount"], " vinculada"],
-        "other": [["linkCount"], " vinculadas"]
+        "one": [["count"], " abierta"],
+        "other": [["count"], " abiertas"]
       }
     ]
   ],
@@ -15354,6 +15388,7 @@
   "1b604ba15b1939c0": "Abrir en el host",
   "90affb45e8855742": ["Abrir en ", ["host"]],
   "3e8600bbd366d3b6": "Copiar enlace",
+  "dbffeb94bb6f66bb": "Copiar otros",
   "6a3ad942ccef649c": "No se pudo copiar el enlace",
   "aa33f1bf18961089": "Revisión solicitada",
   "01ae2533bad86ff9": "Creadas por mí",
@@ -15380,6 +15415,12 @@
   "573791b020560b33": "Todas las comprobaciones se superaron",
   "0e5132973ebc16b0": "Algunas comprobaciones no se superaron",
   "9aac6b5a4c32e535": "Algunas comprobaciones aún no han terminado",
+  "f123603fdca4349c": "Comprobaciones con fallos",
+  "f73f0112ae73e143": "Tu revisión",
+  "a96d64f451f486ff": "Comprobaciones en curso",
+  "c4da46c1c7f9360f": "Revisión requerida",
+  "8bab2d861adc005b": "Lista para fusionar",
+  "6b283ade3bc91978": "Comprobaciones superadas",
   "444097f14feb63c5": "Aprobada",
   "1c995f89461b6918": "Aprobó cambios anteriores",
   "359dba03e38fe003": "Solicitó cambios en una versión anterior",
@@ -15944,7 +15985,16 @@
   "e05df18a60c4310e": "Política compartida",
   "1a242d5421628927": "Controla si el trabajo en segundo plano puede ejecutarse cuando vence un intervalo suscrito.",
   "77fdf9a4e5c0285d": "Actualiza en segundo plano el estado de las ramas remotas.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "segundo",
+        "other": "segundos"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalo de estado de los proveedores",
   "bae66b38e31db722": "Actualiza la disponibilidad, las versiones y el estado de autenticación de los proveedores. Las actualizaciones del catálogo de modelos siguen a las comprobaciones de actualización de proveedores.",
   "4105164e21ea3baf": "Monitor de energía del host",
@@ -17465,9 +17515,9 @@
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Agrupa los hilos de la barra lateral en carpetas de proyecto. Los hilos fijados quedan arriba, y Pospuestos y Resueltos quedan debajo de las carpetas.",
   "ccc1e5c173b087a2": "Barra lateral simple (agrupar por proyecto)",
-  "450a2adc716f74ab": "Mantén juntos en la barra lateral los hilos relacionados de esta máquina, con hilos de otros proyectos y máquinas. Sus agentes pueden leer y cambiar los grupos. Actívalo en cada máquina. Mientras está desactivado, sus hilos conservan sus grupos, pero nada los muestra.",
+  "163de303cac06994": "En la barra lateral, elige «Añadir a un grupo…» o «Mover a un grupo…» (en «Organizar» si aparece). Las bifurcaciones y los hilos iniciados por el agente se añaden automáticamente. Los subagentes quedan aparte.",
   "2f50aa20dc2b1bf0": "Grupos de hilos",
-  "cb6e8342b756a092": "beta grupo hilos relacionados barra lateral máquinas",
+  "5e44213d3518a6cd": "beta grupo hilos relacionados barra lateral máquinas añadir a un grupo mover a un grupo organizar por tema proyectos bifurcaciones subagentes",
   "d15c3375b72fa1de": "Muestra los hilos de las carpetas en dos líneas: el título y, debajo, los elementos que colocas en la tarjeta de hilo de la barra lateral en Apariencia.",
   "6601877529f4e924": "Filas de carpeta en dos líneas",
   "53d1365efb943e75": "Comparte un hilo con un invitado que lo ve en directo en un navegador y envía mensajes que tú apruebas. Inicia sesión en T3 Connect para usar enlaces de invitado.",
@@ -21385,7 +21435,6 @@
   "975137f883225ea8": "Solo se pueden añadir carpetas como proyectos",
   "b1334089f58d4000": "Suelta archivos en un hilo para adjuntarlos.",
   "ba96aa0a018ba351": "Suelta carpetas para añadir proyectos",
-  "48fd5559566d388a": "Descartar aviso",
   "8331636ba4228be0": [["agent"], " (compartido)"],
   "c153f5c952ec25fd": [["count"], " máquinas necesitan atención"],
   "dbf65348c52b51c2": [["count"], " máquinas tienen poca memoria"],
@@ -22282,6 +22331,7 @@
   "28b61d66af6934a2": "Lectura de caché",
   "8a51da6d48b38844": "Escritura de caché",
   "0d0ebe731397aaf5": "Salida",
+  "df402692553d8fd4": "Otra salida",
   "d1d1a52cef61e4ec": "Estándar",
   "713e62905a105d79": "Rápida",
   "b451c62a2d45932a": "Ultrarrápida",
@@ -23402,7 +23452,6 @@
   "3929694003d683ca": "Eliminar…",
   "fcdec2506ba52c87": "Organizar",
   "73d28359cd450c43": "Cambiar nombre…",
-  "5d17cc8341b19ee1": "Enlace del hilo",
   "1d0c0c1419decff5": "Fijar",
   "aefb74928bd5de6a": "Resolver",
   "4412f47232ce48f8": "Transferir",
@@ -23447,5 +23496,50 @@
   "66825eec862c9c1c": "Activa solo lo que quieras probar. Puedes desactivar cualquiera de ellas aquí más adelante.",
   "454bb336dd9f898e": "Volver",
   "0cba1f5dd57f69fe": "Entendido",
-  "7fb7ec3e37bcad13": "No se pudo guardar. Inténtalo de nuevo."
+  "7fb7ec3e37bcad13": "No se pudo guardar. Inténtalo de nuevo.",
+  "a9ff5dbd7a6560dd": "Global agent rules",
+  "cc32260a32099cde": "agents.md claude.md gemini.md global rules instructions markdown sync backup",
+  "28603df0c317b455": "Provider rule targets",
+  "54f18ab7068c8a00": "claude codex cursor antigravity opencode kiro pi symlink conflict restore",
+  "bc8a80b073b7c898": "Synced",
+  "c98a1d2723b2317e": "Out of sync",
+  "d018016efa59ce5b": "Conflict",
+  "a8d684e2b438c2b2": "Symlink",
+  "c3438f20109d427c": "Foreign symlink",
+  "e2bb3b43072f2845": "Missing",
+  "43ff8d2583f6c4ed": "Global rules saved with skipped targets",
+  "066d2d32053c5014": [
+    ["_gt_1"],
+    " provider target(s) had external changes and were left untouched."
+  ],
+  "2e05fa0ae7166f50": "Global rules saved and synced",
+  "f4d8980c1613a0f8": "Global rules saved",
+  "d8f2861e8fde9e59": "Failed to save global rules",
+  "d2351147a73dc9a7": "Synced with skipped conflicts",
+  "41ac30dd7b43dfd3": [
+    ["_gt_1"],
+    " provider target(s) had external changes. Use Backup & sync to overwrite safely."
+  ],
+  "2df786469a0fc66a": "Backed up and synced rules",
+  "47fb82f773861dbd": "Global rules synced",
+  "6216ffc1023d8d71": "Sync blocked",
+  "69db95811a782ffc": "Failed to update sync preference",
+  "cd0e441f77104dfd": "Failed to update provider target",
+  "9a54aed31df26e99": "Backup restored",
+  "88b4dfd02815fa7e": "Failed to restore backup",
+  "559df3317fa1c4c1": "Canonical source:",
+  "c8322e63619ed9a9": "Edit ~/.agents/AGENTS.md once and sync safely to every supported coding agent.",
+  "1225e4947f288f28": "Unable to load global rules",
+  "41bcc33efba97e02": "Write your global Markdown instructions for coding agents...",
+  "0d5e97e33bcf7967": "Auto-sync on save",
+  "4b89425284e65a43": "Automatically update enabled provider files when saving ~/.agents/AGENTS.md. Externally edited files are never overwritten without confirmation.",
+  "a2b10529667c7b04": "Symlinks pointing to ~/.agents/AGENTS.md are preserved automatically. Force syncing a conflicting file always creates a .t3-backup first.",
+  "cc7aa34dc5cd67b7": "Unsaved draft",
+  "a6b1fe46d362fd3b": "Save & sync enabled",
+  "301c07986ed31a7b": "Sync enabled",
+  "7245a5d011cbbdf2": "Restore backup",
+  "1517025a0e27f6d1": "Backup & sync",
+  "24ff6e2760fd26d8": "Sync",
+  "9fffd3c9ec718346": "Discard unsaved global rules draft?",
+  "f0df89929a7a993e": "Your local edits in the editor have not been saved to ~/.agents/AGENTS.md yet. Discarding them will reload the version on disk."
 }

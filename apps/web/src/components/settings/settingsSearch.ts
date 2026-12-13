@@ -564,7 +564,11 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Thread groups"),
     to: "/settings/labs",
     scope: "environment-defaults",
-    searchTerms: [msg("beta group related threads sidebar machines")],
+    searchTerms: [
+      msg(
+        "beta group related threads sidebar machines add to group move to group organize by topic projects forks subagents",
+      ),
+    ],
   },
   {
     id: "boring-sidebar-multiline",
@@ -1063,6 +1067,22 @@ const SETTINGS_SEARCH_ITEMS = [
       msg("confirmation desktop app exit direct hold double click press twice"),
     ],
     desktopOnly: true,
+  },
+  {
+    id: "global-rules",
+    title: msg("Global agent rules"),
+    to: "/settings/general",
+    targetId: "global-rules",
+    searchTerms: [
+      msg("agents.md claude.md gemini.md global rules instructions markdown sync backup"),
+    ],
+  },
+  {
+    id: "global-rules-targets",
+    title: msg("Provider rule targets"),
+    to: "/settings/general",
+    targetId: "global-rules-targets",
+    searchTerms: [msg("claude codex cursor antigravity opencode kiro pi symlink conflict restore")],
   },
   {
     id: "text-generation-model",
