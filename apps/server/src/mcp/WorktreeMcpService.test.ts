@@ -34,6 +34,7 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as VcsStatusBroadcaster from "../vcs/VcsStatusBroadcaster.ts";
 import type * as McpInvocationContext from "./McpInvocationContext.ts";
 import * as TaskFolders from "../workspace/TaskFolders.ts";
+import * as WorkspaceFolders from "../workspace/WorkspaceFolders.ts";
 import * as WorktreeMcpService from "./WorktreeMcpService.ts";
 
 const environmentId = EnvironmentId.make("environment-worktree-test");
@@ -58,6 +59,7 @@ const makeScope = (
 
 interface ThreadFixture {
   readonly linkOrigin?: OrchestrationV2ThreadProjection["thread"]["linkOrigin"];
+  readonly runtimeMode?: OrchestrationV2ThreadProjection["thread"]["runtimeMode"];
   readonly branch?: string | null;
   readonly worktreePath?: string | null;
   readonly archivedAt?: string | null;
@@ -93,6 +95,8 @@ const project: Project = {
 
 interface HarnessOptions {
   readonly git?: Partial<GitWorkflowService.GitWorkflowService["Service"]>;
+  readonly taskFolders?: Partial<TaskFolders.TaskFolders["Service"]>;
+  readonly workspaceFolders?: Partial<WorkspaceFolders.WorkspaceFolders["Service"]>;
   readonly thread?: ThreadFixture | null;
   readonly threadReadError?: "projection" | "dispatch";
   readonly capabilities?: ReadonlySet<McpInvocationContext.McpCapability>;
@@ -102,6 +106,7 @@ interface HarnessOptions {
   readonly projectNewWorktreesStartFromOrigin?: boolean;
   readonly setupScript?: "started" | "no-script" | "fails" | "dies";
   readonly dispatchFails?: boolean;
+  readonly dispatchError?: unknown;
   readonly dispatchDies?: boolean;
   readonly dispatchInterrupts?: boolean;
   readonly dispatchGate?: Effect.Effect<void>;
@@ -130,9 +135,11 @@ const makeHarness = (options: HarnessOptions = {}) => {
           ? (Effect.failCause(Cause.interrupt()) as never)
           : options.dispatchDies
             ? Effect.die(new Error("dispatch defect"))
-            : options.dispatchFails
-              ? (Effect.fail("simulated dispatch failure") as never)
-              : Effect.succeed({ sequence: 1, storedEvents: [] }),
+            : options.dispatchError !== undefined
+              ? (Effect.fail(options.dispatchError) as never)
+              : options.dispatchFails
+                ? (Effect.fail("simulated dispatch failure") as never)
+                : Effect.succeed({ sequence: 1, storedEvents: [] }),
       ),
     ),
   );
@@ -316,7 +323,11 @@ const makeHarness = (options: HarnessOptions = {}) => {
         Layer.mock(TaskFolders.TaskFolders)({
           plan: () => Effect.succeed(null),
           find: () => Effect.succeed(null),
+          ...options.taskFolders,
         }),
+        ...(options.workspaceFolders === undefined
+          ? []
+          : [Layer.mock(WorkspaceFolders.WorkspaceFolders)(options.workspaceFolders)]),
         Layer.mock(VcsStatusBroadcaster.VcsStatusBroadcaster)({
           refreshStatus,
           refreshAfterCheckout,
@@ -547,6 +558,298 @@ describe("t3_worktree_status", () => {
       const result = yield* service.status(harness.scope);
       expect(result.branch).toBe("feature/switched");
       expect(harness.refreshAfterCheckout).toHaveBeenCalledWith("/worktrees/project/feature/start");
+    }).pipe(Effect.provide(harness.layer));
+  });
+
+  it.effect("reports attached and available repositories for multi-repo workspaces", () => {
+    const harness = makeHarness({
+      thread: { branch: "feat/multi", worktreePath: "/worktrees/workspace/feat-multi" },
+      git: { currentBranch: () => Effect.succeed("feat/multi") },
+      taskFolders: {
+        find: () =>
+          Effect.succeed({
+            root: "/worktrees/workspace/feat-multi",
+            projectId,
+            projectRoot: workspaceRoot,
+            anchor: workspaceRoot,
+            projectPath: "/worktrees/workspace/feat-multi",
+            projectIsWorktree: false,
+            repositories: [
+              {
+                name: "backend",
+                repositoryPath: "/repo/project/backend",
+                worktreePath: "/worktrees/workspace/feat-multi/backend",
+              },
+            ],
+          }),
+        checkUnmergedCommits: () => Effect.succeed({ unmergedCommits: 2, baseRef: "main" }),
+      },
+      workspaceFolders: {
+        list: () =>
+          Effect.succeed({
+            folders: [
+              {
+                name: "backend",
+                path: "/repo/project/backend",
+                state: "git" as const,
+                defaultSelected: true,
+              },
+              {
+                name: "frontend",
+                path: "/repo/project/frontend",
+                state: "git" as const,
+              },
+              {
+                name: "docs",
+                path: "/repo/project/docs",
+                state: "plain" as const,
+              },
+            ],
+          }),
+      },
+    });
+    return Effect.gen(function* () {
+      const service = yield* WorktreeMcpService.WorktreeMcpService;
+      const result = yield* service.status(harness.scope);
+      expect(result.repositories).toEqual([
+        {
+          name: "backend",
+          repositoryPath: "/repo/project/backend",
+          worktreePath: "/worktrees/workspace/feat-multi/backend",
+          hasUncommittedChanges: false,
+          unmergedCommitCount: 2,
+        },
+      ]);
+      expect(result.availableRepositories).toEqual([
+        { name: "backend", repositoryPath: "/repo/project/backend", defaultSelected: true },
+        { name: "frontend", repositoryPath: "/repo/project/frontend" },
+      ]);
+    }).pipe(Effect.provide(harness.layer));
+  });
+});
+
+describe("t3_worktree_add_repo and t3_worktree_remove_repo", () => {
+  it.effect("resolves repository names and adds/removes worktrees with Full access checks", () => {
+    const addCalls: Array<Parameters<TaskFolders.TaskFolders["Service"]["addRepository"]>[0]> = [];
+    const removeCalls: Array<
+      Parameters<TaskFolders.TaskFolders["Service"]["removeRepository"]>[0]
+    > = [];
+    const taskFolder = {
+      root: "/worktrees/workspace/feat-multi",
+      projectId,
+      projectRoot: workspaceRoot,
+      anchor: workspaceRoot,
+      projectPath: "/worktrees/workspace/feat-multi",
+      projectIsWorktree: false,
+      repositories: [
+        {
+          name: "backend",
+          repositoryPath: "/repo/project/backend",
+          worktreePath: "/worktrees/workspace/feat-multi/backend",
+        },
+      ],
+    };
+    const harness = makeHarness({
+      thread: {
+        branch: "feat/multi",
+        worktreePath: "/worktrees/workspace/feat-multi",
+        runtimeMode: "approval-required",
+      },
+      taskFolders: {
+        find: () => Effect.succeed(taskFolder),
+        addRepository: (input) =>
+          Effect.sync(() => {
+            addCalls.push(input);
+            return {
+              ...taskFolder,
+              repositories: [
+                ...taskFolder.repositories,
+                {
+                  name: "frontend",
+                  repositoryPath: input.repositoryPath,
+                  worktreePath: "/worktrees/workspace/feat-multi/frontend",
+                },
+              ],
+            };
+          }),
+        removeRepository: (input) =>
+          Effect.sync(() => {
+            removeCalls.push(input);
+            return {
+              ...taskFolder,
+              repositories: [],
+            };
+          }),
+      },
+      workspaceFolders: {
+        list: () =>
+          Effect.succeed({
+            folders: [
+              { name: "backend", path: "/repo/project/backend", state: "git" as const },
+              { name: "frontend", path: "/repo/project/frontend", state: "git" as const },
+            ],
+          }),
+      },
+    });
+    return Effect.gen(function* () {
+      const service = yield* WorktreeMcpService.WorktreeMcpService;
+      const added = yield* service.addRepository(harness.scope, {
+        repository: "frontend",
+        startFromOrigin: false,
+      });
+      expect(added.worktreePath).toBe("/worktrees/workspace/feat-multi/frontend");
+      expect(addCalls).toEqual([
+        {
+          threadId,
+          repositoryPath: "/repo/project/frontend",
+          startFromOrigin: false,
+          runSetupScript: false,
+        },
+      ]);
+
+      const removed = yield* service.removeRepository(harness.scope, {
+        repository: "backend",
+        force: true,
+      });
+      expect(removed.removedRepositoryPath).toBe("/repo/project/backend");
+      expect(removeCalls).toEqual([
+        {
+          threadId,
+          repositoryPath: "/repo/project/backend",
+          force: true,
+          allowForceUnmerged: false,
+          runSettleScript: false,
+        },
+      ]);
+    }).pipe(Effect.provide(harness.layer));
+  });
+
+  it.effect(
+    "renames branch atomically across a multi-repo task folder via t3_worktree_rename_branch",
+    () => {
+      const renameCalls: Array<Parameters<TaskFolders.TaskFolders["Service"]["renameBranch"]>[0]> =
+        [];
+      const taskFolder = {
+        root: "/worktrees/workspace/feat-multi",
+        projectId,
+        projectRoot: workspaceRoot,
+        anchor: workspaceRoot,
+        projectPath: "/worktrees/workspace/feat-multi",
+        projectIsWorktree: false,
+        repositories: [
+          {
+            name: "backend",
+            repositoryPath: "/repo/project/backend",
+            worktreePath: "/worktrees/workspace/feat-multi/backend",
+          },
+        ],
+      };
+      const harness = makeHarness({
+        thread: {
+          branch: "feat/old",
+          worktreePath: "/worktrees/workspace/feat-multi",
+        },
+        git: {
+          currentBranch: () => Effect.succeed("feat/old"),
+        },
+        taskFolders: {
+          find: () => Effect.succeed(taskFolder),
+          renameBranch: (input) =>
+            Effect.sync(() => {
+              renameCalls.push(input);
+              return { branch: input.newBranch };
+            }),
+        },
+      });
+      return Effect.gen(function* () {
+        const service = yield* WorktreeMcpService.WorktreeMcpService;
+        const result = yield* service.renameBranch(harness.scope, {
+          newBranch: "feat/renamed",
+          exactName: true,
+        });
+        expect(result.oldBranch).toBe("feat/old");
+        expect(result.branch).toBe("feat/renamed");
+        expect(renameCalls).toEqual([
+          {
+            root: "/worktrees/workspace/feat-multi",
+            oldBranch: "feat/old",
+            newBranch: "feat/renamed",
+            exactName: true,
+          },
+        ]);
+        expect(harness.dispatch).toHaveBeenCalledWith(
+          expect.objectContaining({
+            type: "thread.metadata.update",
+            threadId,
+            branch: "feat/renamed",
+          }),
+        );
+      }).pipe(Effect.provide(harness.layer));
+    },
+  );
+
+  it.effect("resolves repository names passed to t3_worktree_handoff", () => {
+    const planCalls: Array<Parameters<TaskFolders.TaskFolders["Service"]["plan"]>[0]> = [];
+    const harness = makeHarness({
+      taskFolders: {
+        plan: (input) =>
+          Effect.sync(() => {
+            planCalls.push(input);
+            return null;
+          }),
+      },
+      workspaceFolders: {
+        list: () =>
+          Effect.succeed({
+            folders: [
+              { name: "backend", path: "/repo/project/backend", state: "git" as const },
+              { name: "frontend", path: "/repo/project/frontend", state: "git" as const },
+            ],
+          }),
+      },
+    });
+    return Effect.gen(function* () {
+      yield* runHandoff(harness, {
+        branch: "feature/multi-handoff",
+        repositories: ["backend", "frontend"],
+      });
+      expect(planCalls).toEqual([
+        {
+          projectId,
+          repositories: [{ path: "/repo/project/backend" }, { path: "/repo/project/frontend" }],
+        },
+      ]);
+      const unknownExit = yield* Effect.exit(
+        runHandoff(harness, {
+          branch: "feature/unknown-repo",
+          repositories: ["missing-repo"],
+        }),
+      );
+      expectTypedFailure(unknownExit, { _tag: "WorktreeMcpFailure", code: "invalid_request" });
+    }).pipe(Effect.provide(harness.layer));
+  });
+
+  it.effect("surfaces OrchestratorDispatchError cause details when binding fails", () => {
+    const harness = makeHarness({
+      dispatchError: new OrchestratorDispatchError({
+        commandId: CommandId.make("command:test:handoff-fail"),
+        commandType: "thread.metadata.update",
+        cause:
+          "The current session is still running background agents or commands, and this change would end them.",
+      }),
+    });
+    return Effect.gen(function* () {
+      const exit = yield* Effect.exit(
+        runHandoff(harness, {
+          branch: "feature/cause-surfaced",
+        }),
+      );
+      expectTypedFailure(exit, {
+        _tag: "WorktreeMcpFailure",
+        code: "operation_failed",
+        message: expect.stringContaining("still running background agents or commands"),
+      });
+      expect(harness.removeWorktree).toHaveBeenCalledOnce();
     }).pipe(Effect.provide(harness.layer));
   });
 });

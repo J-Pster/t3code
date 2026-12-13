@@ -1,4 +1,6 @@
 import {
+  WorktreeMcpAddRepositoryInput,
+  WorktreeMcpAddRepositoryResult,
   WorktreeMcpFailure,
   OrchestratorMcpEnvironmentTarget,
   OrchestratorMcpFailure,
@@ -6,6 +8,10 @@ import {
   VcsListRefsResult,
   WorktreeMcpHandoffInput,
   WorktreeMcpHandoffResult,
+  WorktreeMcpRemoveRepositoryInput,
+  WorktreeMcpRemoveRepositoryResult,
+  WorktreeMcpRenameBranchInput,
+  WorktreeMcpRenameBranchResult,
   WorktreeMcpStatusResult,
   ThreadId,
 } from "@t3tools/contracts";
@@ -43,7 +49,7 @@ const WorktreeHandoffTool = Tool.make("t3_worktree_handoff", {
 
 const WorktreeStatusTool = Tool.make("t3_worktree_status", {
   description:
-    "Report this thread's worktree: attached or not, path, branch, project root, and the `startFromOrigin` default. Check before `t3_worktree_handoff`.",
+    "Report this thread's worktree: attached or not, path, branch, project root, `startFromOrigin` default, and (for multi-repo workspaces) attached and available repositories. Check before `t3_worktree_handoff`, `t3_worktree_add_repo`, or `t3_worktree_remove_repo`.",
   // No `parameters`: Tool.make defaults to Tool.EmptyParams, which serializes
   // to a top-level `type: "object"` JSON Schema. An explicit empty
   // Schema.Struct({}) serializes to `anyOf: [object, array]`, which is not a
@@ -58,6 +64,54 @@ const WorktreeStatusTool = Tool.make("t3_worktree_status", {
   .annotate(Tool.Destructive, false)
   .annotate(Tool.Idempotent, true)
   .annotate(Tool.OpenWorld, false)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
+
+const WorktreeAddRepoTool = Tool.make("t3_worktree_add_repo", {
+  description:
+    "Add a tracked Git repository to THIS thread's multi-repository worktree on the thread's branch. Runs the project setup script when the thread is in Full access.",
+  parameters: WorktreeMcpAddRepositoryInput,
+  success: WorktreeMcpAddRepositoryResult,
+  failure: WorktreeToolFailure,
+  failureMode: "return",
+  dependencies,
+})
+  .annotate(Tool.Title, "Add repository worktree to thread")
+  .annotate(Tool.Readonly, false)
+  .annotate(Tool.Destructive, true)
+  .annotate(Tool.Idempotent, false)
+  .annotate(Tool.OpenWorld, true)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
+
+const WorktreeRemoveRepoTool = Tool.make("t3_worktree_remove_repo", {
+  description:
+    "Remove a repository worktree from THIS thread's multi-repository worktree. Runs the project settle script beforehand when in Full access. Always refuses when commits are not merged into the default branch; refuses uncommitted edits unless `force: true`.",
+  parameters: WorktreeMcpRemoveRepositoryInput,
+  success: WorktreeMcpRemoveRepositoryResult,
+  failure: WorktreeToolFailure,
+  failureMode: "return",
+  dependencies,
+})
+  .annotate(Tool.Title, "Remove repository worktree from thread")
+  .annotate(Tool.Readonly, false)
+  .annotate(Tool.Destructive, true)
+  .annotate(Tool.Idempotent, false)
+  .annotate(Tool.OpenWorld, true)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
+
+const WorktreeRenameBranchTool = Tool.make("t3_worktree_rename_branch", {
+  description:
+    "Rename THIS thread's worktree branch atomically across all attached repository worktrees.",
+  parameters: WorktreeMcpRenameBranchInput,
+  success: WorktreeMcpRenameBranchResult,
+  failure: WorktreeToolFailure,
+  failureMode: "return",
+  dependencies,
+})
+  .annotate(Tool.Title, "Rename thread worktree branch")
+  .annotate(Tool.Readonly, false)
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.Idempotent, false)
+  .annotate(Tool.OpenWorld, true)
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 const WorktreeListTool = Tool.make("t3_worktree_list", {
@@ -87,5 +141,8 @@ const WorktreeListTool = Tool.make("t3_worktree_list", {
 export const WorktreeToolkit = Toolkit.make(
   WorktreeHandoffTool,
   WorktreeStatusTool,
+  WorktreeAddRepoTool,
+  WorktreeRemoveRepoTool,
+  WorktreeRenameBranchTool,
   WorktreeListTool,
 );

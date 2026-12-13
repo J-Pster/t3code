@@ -14,6 +14,8 @@ export const WorkspaceFolder = Schema.Struct({
   discovered: Schema.optional(Schema.Boolean),
   /** False for a `git` folder with no commit yet, which a worktree has nothing to check out of. */
   hasCommits: Schema.optional(Schema.Boolean),
+  /** True when the project's `t3.json` lists this folder in `defaultWorktreeRepositories`. */
+  defaultSelected: Schema.optional(Schema.Boolean),
 });
 export type WorkspaceFolder = typeof WorkspaceFolder.Type;
 
@@ -96,6 +98,14 @@ export const WorkspaceTaskFolderResult = Schema.Struct({
 });
 export type WorkspaceTaskFolderResult = typeof WorkspaceTaskFolderResult.Type;
 
+export const WorkspaceSubscribeTaskFoldersInput = Schema.Struct({});
+export type WorkspaceSubscribeTaskFoldersInput = typeof WorkspaceSubscribeTaskFoldersInput.Type;
+
+export const WorkspaceTaskFoldersEvent = Schema.Struct({
+  taskFolders: Schema.Array(TaskFolder),
+});
+export type WorkspaceTaskFoldersEvent = typeof WorkspaceTaskFoldersEvent.Type;
+
 export const WorkspaceAddTaskFolderRepositoryInput = Schema.Struct({
   threadId: ThreadId,
   /** One of the project's tracked Git folders. */
@@ -103,6 +113,16 @@ export const WorkspaceAddTaskFolderRepositoryInput = Schema.Struct({
 });
 export type WorkspaceAddTaskFolderRepositoryInput =
   typeof WorkspaceAddTaskFolderRepositoryInput.Type;
+
+export const WorkspaceRemoveTaskFolderRepositoryInput = Schema.Struct({
+  threadId: ThreadId,
+  /** One of the thread's task-folder Git repositories (repositoryPath or worktreePath). */
+  repositoryPath: NonBlankString,
+  /** Remove even when the worktree has uncommitted or untracked changes. */
+  force: Schema.optional(Schema.Boolean),
+});
+export type WorkspaceRemoveTaskFolderRepositoryInput =
+  typeof WorkspaceRemoveTaskFolderRepositoryInput.Type;
 
 export const WorktreeLayoutCommandKind = Schema.Literals(["create", "remove"]);
 export type WorktreeLayoutCommandKind = typeof WorktreeLayoutCommandKind.Type;
@@ -140,7 +160,15 @@ export const WorkspaceApproveLayoutCommandsInput = Schema.Struct({
 export type WorkspaceApproveLayoutCommandsInput = typeof WorkspaceApproveLayoutCommandsInput.Type;
 
 export class TaskFolderError extends Schema.TaggedError<TaskFolderError>()("TaskFolderError", {
-  operation: Schema.Literals(["plan", "create", "add-repository", "remove", "read", "approve"]),
+  operation: Schema.Literals([
+    "plan",
+    "create",
+    "add-repository",
+    "remove-repository",
+    "remove",
+    "read",
+    "approve",
+  ]),
   detail: Schema.String,
   cause: Schema.optional(Schema.Defect()),
 }) {

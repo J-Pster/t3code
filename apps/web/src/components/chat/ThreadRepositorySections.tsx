@@ -1,3 +1,4 @@
+import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import {
   addableTaskFolderRepositories,
   pinnableThreadRepositories,
@@ -13,6 +14,7 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import { foldSearchText } from "@t3tools/shared/path";
 import type {
   EnvironmentId,
   ProjectId,
@@ -24,16 +26,20 @@ import { useAtomValue } from "@effect/atom-react";
 import {
   ChevronDownIcon,
   ChevronRightIcon,
+  FolderGit2Icon,
   FolderGitIcon,
+  GitBranchIcon,
   PinOffIcon,
   PlusIcon,
+  Trash2Icon,
 } from "lucide-react";
 import { msg, T, useGT } from "gt-react";
-import { memo, useState } from "react";
+import { Fragment, memo, useState } from "react";
 
 import { m } from "~/i18n/messages";
 import { textDirection } from "~/textDirection";
 import { cn } from "~/lib/utils";
+import { formatWorktreePathForDisplay } from "~/worktreeCleanup";
 import { useQuietThreadProjection } from "~/state/entities";
 import { filesystemEnvironment, useFilesystemReadAccess } from "~/state/filesystem";
 import { useEnvironmentQuery } from "~/state/query";
@@ -42,7 +48,8 @@ import { vcsEnvironment } from "~/state/vcs";
 import { useThreadRepositoryPins, useThreadRepositoryPinsStore } from "~/threadRepositoryPinsStore";
 
 import { GitActionsControl } from "../GitActionsControl";
-import { Menu, MenuItem, MenuItemLabel, MenuPopup, MenuTrigger } from "../ui/menu";
+import { Menu, MenuItem, MenuItemLabel, MenuPopup, MenuSearchInput, MenuTrigger } from "../ui/menu";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
 import {
@@ -51,6 +58,9 @@ import {
   THREAD_DETAILS_PANEL_LABEL_CLASS,
 } from "./threadDetailsPanelStyles";
 
+/** Show a filter input inside the add-repository menu when more than this many repos are available. */
+const FILTER_ABOVE_REPOSITORIES = 8;
+
 interface ThreadRepositorySectionsProps {
   environmentId: EnvironmentId;
   threadId: ThreadId;
@@ -58,6 +68,8 @@ interface ThreadRepositorySectionsProps {
   isServerThread: boolean;
   /** The thread's own folder, which has its own Git controls when it is a repository. */
   threadCwd: string | null;
+  /** The thread's shared branch name, shown in the multi-repo worktree header. */
+  threadBranch?: string | null;
   /**
    * The thread's task folder. Its repositories are then the only ones listed, each bound to the
    * thread's own worktree of it, and adding one creates that worktree.
@@ -76,13 +88,16 @@ const RepositorySection = memo(function RepositorySection(props: {
   sectionKey: string;
   name: string;
   cwd: string;
-  removable: boolean;
+  expectedBranch?: string | null;
+  isWorktree: boolean;
+  removeKind: "pin" | "worktree" | null;
+  removing: boolean;
   expanded: boolean;
   overflow: boolean;
   owner: { readonly threadId?: ThreadId; readonly projectId?: ProjectId };
   showActions: boolean;
   onToggle: (key: string) => void;
-  onRemove: (key: string) => void;
+  onRemove: (section: { key: string; name: string }) => void;
 }) {
   // Local status only: a remote read for every listed repository would fetch on a timer. The
   // expanded section's actions hold the full subscription, and its remote updates land here too.
@@ -93,10 +108,16 @@ const RepositorySection = memo(function RepositorySection(props: {
     }),
   );
   const summary = repositorySectionSummary(status.data);
-  const expandable = props.showActions || props.removable;
+  const expandable = props.showActions || props.removeKind !== null || props.isWorktree;
   const expanded = props.expanded && expandable;
   const Chevron = expanded ? ChevronDownIcon : ChevronRightIcon;
   const bodyId = `thread-repository-${props.sectionKey}`;
+  const branchDrifted =
+    props.isWorktree &&
+    Boolean(props.expectedBranch) &&
+    summary?.isRepository === true &&
+    summary.branch !== null &&
+    summary.branch !== props.expectedBranch;
   const gt = useGT();
 
   return (
@@ -126,7 +147,12 @@ const RepositorySection = memo(function RepositorySection(props: {
           <span dir={textDirection(props.name)} className="max-w-2/3 shrink-0 truncate">
             {props.name}
           </span>
-          <span className="min-w-0 truncate font-normal text-muted-foreground">
+          <span
+            className={cn(
+              "min-w-0 truncate font-normal",
+              branchDrifted ? "text-warning-foreground" : "text-muted-foreground",
+            )}
+          >
             {summary === null
               ? (status.error ?? "")
               : !summary.isRepository
@@ -139,6 +165,15 @@ const RepositorySection = memo(function RepositorySection(props: {
                 <span className="font-sans font-normal text-muted-foreground">
                   #{summary.pullRequest.number}
                 </span>
+              ) : null}
+              {summary.aheadOfDefaultCount > 0 ? (
+                <SharedTooltipTrigger
+                  render={<span className="text-muted-foreground" />}
+                  side="top"
+                  label={gt`${{ count: summary.aheadOfDefaultCount }} commits ahead of default branch`}
+                >
+                  ↑{summary.aheadOfDefaultCount}
+                </SharedTooltipTrigger>
               ) : null}
               {summary.changedFiles > 0 ? (
                 <span
@@ -160,6 +195,17 @@ const RepositorySection = memo(function RepositorySection(props: {
       </ThreadDetailsControl>
       {expanded ? (
         <div id={bodyId} className="flex flex-col ps-4">
+          {props.isWorktree ? (
+            <SharedTooltipTrigger
+              render={
+                <p className="truncate px-2.5 py-1 font-mono text-2xs/4 text-muted-foreground" />
+              }
+              side="top"
+              label={props.cwd}
+            >
+              {formatWorktreePathForDisplay(props.cwd)}
+            </SharedTooltipTrigger>
+          ) : null}
           {props.showActions ? (
             <GitActionsControl
               target={{ key: props.sectionKey, cwd: props.cwd, name: props.name }}
@@ -168,17 +214,31 @@ const RepositorySection = memo(function RepositorySection(props: {
               showChanges={false}
             />
           ) : null}
-          {props.removable ? (
+          {props.removeKind === "pin" ? (
             <ThreadDetailsControl
               size="sm"
               variant="ghost"
               part="row"
               tone="muted"
-              onClick={() => props.onRemove(props.sectionKey)}
+              onClick={() => props.onRemove({ key: props.sectionKey, name: props.name })}
             >
               <PinOffIcon className={THREAD_DETAILS_PANEL_ICON_CLASS} aria-hidden />
               <span className={THREAD_DETAILS_PANEL_LABEL_CLASS}>
                 <T>Remove from this thread</T>
+              </span>
+            </ThreadDetailsControl>
+          ) : props.removeKind === "worktree" ? (
+            <ThreadDetailsControl
+              size="sm"
+              variant="ghost"
+              part="row"
+              tone="muted"
+              disabled={props.removing}
+              onClick={() => props.onRemove({ key: props.sectionKey, name: props.name })}
+            >
+              <Trash2Icon className={THREAD_DETAILS_PANEL_ICON_CLASS} aria-hidden />
+              <span className={THREAD_DETAILS_PANEL_LABEL_CLASS}>
+                {props.removing ? gt`Removing worktree...` : gt`Remove worktree`}
               </span>
             </ThreadDetailsControl>
           ) : null}
@@ -195,6 +255,8 @@ function OtherRepositoryItems(props: {
   threadCwd: string | null;
   taskFolder: TaskFolder | null;
   sections: RepositorySections;
+  filter: string;
+  onFilterChange: (value: string) => void;
   onPick: (repository: { repositoryPath: string; name: string }) => void;
 }) {
   const folders = useEnvironmentQuery(
@@ -231,12 +293,48 @@ function OtherRepositoryItems(props: {
       </MenuItem>
     );
   }
-  return repositories.map((repository) => (
-    <MenuItem key={repository.repositoryPath} onClick={() => props.onPick(repository)}>
-      <FolderGitIcon />
-      <MenuItemLabel dir={textDirection(repository.name)}>{repository.name}</MenuItemLabel>
-    </MenuItem>
-  ));
+  const filterable = repositories.length > FILTER_ABOVE_REPOSITORIES;
+  const normalizedFilter = foldSearchText(props.filter.trim());
+  const visible =
+    normalizedFilter === ""
+      ? repositories
+      : repositories.filter(
+          (repository) =>
+            foldSearchText(repository.name).includes(normalizedFilter) ||
+            foldSearchText(repository.repositoryPath).includes(normalizedFilter),
+        );
+  const Items = filterable ? MenuPrimitive.List : Fragment;
+  return (
+    <>
+      {filterable ? (
+        <MenuSearchInput
+          autoFocus
+          render={<MenuPrimitive.Input />}
+          dir={textDirection(props.filter) ?? "auto"}
+          value={props.filter}
+          onChange={(event) => props.onFilterChange(event.currentTarget.value)}
+          placeholder={gt`Filter repositories`}
+          aria-label={gt`Filter repositories`}
+        />
+      ) : null}
+      <Items>
+        {visible.length === 0 ? (
+          <MenuItem disabled>
+            <MenuItemLabel>
+              <T>No repositories match</T>
+            </MenuItemLabel>
+          </MenuItem>
+        ) : (
+          visible.map((repository) => (
+            <MenuItem key={repository.repositoryPath} onClick={() => props.onPick(repository)}>
+              <FolderGitIcon />
+              <MenuItemLabel dir={textDirection(repository.name)}>{repository.name}</MenuItemLabel>
+            </MenuItem>
+          ))
+        )}
+      </Items>
+    </>
+  );
 }
 
 /**
@@ -256,6 +354,7 @@ export function ThreadRepositorySections(props: ThreadRepositorySectionsProps) {
   const [showAll, setShowAll] = useState(false);
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const [pickerFilter, setPickerFilter] = useState("");
   const canAddWorktree = useAtomValue(
     filesystemEnvironment.addTaskFolderRepository.permissionAtom(props.environmentId),
   );
@@ -263,7 +362,18 @@ export function ThreadRepositorySections(props: ThreadRepositorySectionsProps) {
     label: "task folder add repository",
     reportFailure: false,
   });
+  const canRemoveWorktree = useAtomValue(
+    filesystemEnvironment.removeTaskFolderRepository.permissionAtom(props.environmentId),
+  );
+  const removeTaskFolderRepository = useAtomCommand(
+    filesystemEnvironment.removeTaskFolderRepository,
+    {
+      label: "task folder remove repository",
+      reportFailure: false,
+    },
+  );
   const [addingName, setAddingName] = useState<string | null>(null);
+  const [removingKey, setRemovingKey] = useState<string | null>(null);
   const gt = useGT();
 
   const { taskFolder } = props;
@@ -299,30 +409,116 @@ export function ThreadRepositorySections(props: ThreadRepositorySectionsProps) {
     setShowAll(true);
     setExpandedKey(repository.repositoryPath);
   };
+  const removeWorktree = async (repository: { key: string; name: string }, force = false) => {
+    if (removingKey !== null) return;
+    setRemovingKey(repository.key);
+    const result = await removeTaskFolderRepository({
+      environmentId: props.environmentId,
+      input: {
+        threadId: props.threadId,
+        repositoryPath: repository.key,
+        ...(force ? { force: true } : {}),
+      },
+    });
+    setRemovingKey(null);
+    if (result._tag === "Failure") {
+      if (isAtomCommandInterrupted(result)) return;
+      const error = squashAtomCommandFailure(result);
+      const description = error instanceof Error ? error.message : String(error);
+      const canForce =
+        !force &&
+        (description.includes("uncommitted changes") ||
+          description.includes("unmerged") ||
+          description.includes("could not be verified as merged"));
+      toastManager.add(
+        stackedThreadToast({
+          type: "error",
+          title: m(msg`Could not remove ${{ name: repository.name }}`),
+          description,
+          ...(canForce
+            ? {
+                actionProps: {
+                  children: m(msg("Force remove")),
+                  onClick: () => void removeWorktree(repository, true),
+                },
+              }
+            : {}),
+        }),
+      );
+      return;
+    }
+    if (expandedKey === repository.key) setExpandedKey(null);
+    props.onTaskFolderChange();
+  };
   const owner = props.isServerThread
     ? { threadId: props.threadId }
     : { projectId: props.projectId };
   const toggle = (key: string) => setExpandedKey((current) => (current === key ? null : key));
-  const remove = (key: string) => unpin(threadRef, key);
-  const renderSection = (section: ThreadRepositorySection, index: number) => (
-    <RepositorySection
-      key={section.key}
-      threadRef={threadRef}
-      sectionKey={section.key}
-      name={section.name}
-      cwd={section.cwd}
-      removable={section.origin === "pinned"}
-      expanded={expandedKey === section.key}
-      overflow={index >= THREAD_REPOSITORY_SECTIONS_VISIBLE}
-      owner={owner}
-      showActions={props.showActions}
-      onToggle={toggle}
-      onRemove={remove}
-    />
-  );
+  const renderSection = (section: ThreadRepositorySection, index: number) => {
+    const removeKind: "pin" | "worktree" | null =
+      section.origin === "pinned"
+        ? "pin"
+        : section.origin === "worktree" &&
+            taskFolder !== null &&
+            props.isServerThread &&
+            canRemoveWorktree
+          ? "worktree"
+          : null;
+    return (
+      <RepositorySection
+        key={section.key}
+        threadRef={threadRef}
+        sectionKey={section.key}
+        name={section.name}
+        cwd={section.cwd}
+        expectedBranch={props.threadBranch ?? null}
+        isWorktree={section.origin === "worktree"}
+        removeKind={removeKind}
+        removing={removingKey === section.key}
+        expanded={expandedKey === section.key}
+        overflow={index >= THREAD_REPOSITORY_SECTIONS_VISIBLE}
+        owner={owner}
+        showActions={props.showActions}
+        onToggle={toggle}
+        onRemove={(target) => {
+          if (removeKind === "worktree") {
+            void removeWorktree(target);
+            return;
+          }
+          unpin(threadRef, target.key);
+        }}
+      />
+    );
+  };
 
   return (
     <>
+      {taskFolder !== null ? (
+        <div
+          className="flex min-w-0 items-center gap-1.5 px-2.5 pt-1 pb-0.5 text-xs text-muted-foreground"
+          data-testid="thread-details-worktrees-header"
+        >
+          <FolderGit2Icon className={THREAD_DETAILS_PANEL_ICON_CLASS} aria-hidden />
+          <span className="shrink-0 font-medium text-foreground/85">
+            <T>Worktrees</T>
+          </span>
+          <span className="shrink-0 font-mono text-2xs text-muted-foreground tabular-nums">
+            {taskFolder.repositories.length}
+          </span>
+          {props.threadBranch ? (
+            <SharedTooltipTrigger
+              render={
+                <span className="ml-auto flex min-w-0 items-center gap-1 truncate font-mono text-2xs text-muted-foreground" />
+              }
+              side="top"
+              label={gt`${{ branch: props.threadBranch }} · ${{ path: formatWorktreePathForDisplay(taskFolder.projectPath) }}`}
+            >
+              <GitBranchIcon className="size-3 shrink-0" aria-hidden />
+              <span className="min-w-0 truncate">{props.threadBranch}</span>
+            </SharedTooltipTrigger>
+          ) : null}
+        </div>
+      ) : null}
       {sections.visible.length === 0 && props.explainsEmpty && props.reachesTracked ? (
         <p className="px-2.5 py-2 text-xs/5 text-muted-foreground">
           {taskFolder === null
@@ -349,40 +545,52 @@ export function ThreadRepositorySections(props: ThreadRepositorySectionsProps) {
       {props.reachesTracked &&
       canReadFiles &&
       (taskFolder === null || (props.isServerThread && canAddWorktree)) ? (
-        <Menu open={isPickerOpen} onOpenChange={setIsPickerOpen}>
-          <MenuTrigger
-            render={<ThreadDetailsControl size="sm" variant="ghost" part="row" tone="muted" />}
-            disabled={addingName !== null}
+        <MenuPrimitive.FilterProvider filter={null}>
+          <Menu
+            open={isPickerOpen}
+            onOpenChange={(open) => {
+              setIsPickerOpen(open);
+              if (!open) setPickerFilter("");
+            }}
           >
-            <PlusIcon className={THREAD_DETAILS_PANEL_ICON_CLASS} aria-hidden />
-            <span className={THREAD_DETAILS_PANEL_LABEL_CLASS}>
-              {addingName === null
-                ? gt`Other repositories...`
-                : gt`Adding a worktree of ${{ name: addingName }}...`}
-            </span>
-          </MenuTrigger>
-          <MenuPopup align="start">
-            {isPickerOpen ? (
-              <OtherRepositoryItems
-                environmentId={props.environmentId}
-                projectId={props.projectId}
-                threadCwd={props.threadCwd}
-                taskFolder={taskFolder}
-                sections={sections}
-                onPick={(repository) => {
-                  if (taskFolder !== null) {
-                    void addWorktree(repository);
-                    return;
-                  }
-                  pin(threadRef, repository);
-                  // Pins beyond the visible few would land folded away, out of sight.
-                  if (pinned.length >= THREAD_REPOSITORY_SECTIONS_VISIBLE) setShowAll(true);
-                  setExpandedKey(repository.repositoryPath);
-                }}
-              />
-            ) : null}
-          </MenuPopup>
-        </Menu>
+            <MenuTrigger
+              render={<ThreadDetailsControl size="sm" variant="ghost" part="row" tone="muted" />}
+              disabled={addingName !== null}
+            >
+              <PlusIcon className={THREAD_DETAILS_PANEL_ICON_CLASS} aria-hidden />
+              <span className={THREAD_DETAILS_PANEL_LABEL_CLASS}>
+                {addingName !== null
+                  ? gt`Adding a worktree of ${{ name: addingName }}...`
+                  : taskFolder !== null
+                    ? gt`Add worktree...`
+                    : gt`Other repositories...`}
+              </span>
+            </MenuTrigger>
+            <MenuPopup align="start">
+              {isPickerOpen ? (
+                <OtherRepositoryItems
+                  environmentId={props.environmentId}
+                  projectId={props.projectId}
+                  threadCwd={props.threadCwd}
+                  taskFolder={taskFolder}
+                  sections={sections}
+                  filter={pickerFilter}
+                  onFilterChange={setPickerFilter}
+                  onPick={(repository) => {
+                    if (taskFolder !== null) {
+                      void addWorktree(repository);
+                      return;
+                    }
+                    pin(threadRef, repository);
+                    // Pins beyond the visible few would land folded away, out of sight.
+                    if (pinned.length >= THREAD_REPOSITORY_SECTIONS_VISIBLE) setShowAll(true);
+                    setExpandedKey(repository.repositoryPath);
+                  }}
+                />
+              ) : null}
+            </MenuPopup>
+          </Menu>
+        </MenuPrimitive.FilterProvider>
       ) : null}
     </>
   );

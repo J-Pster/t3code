@@ -120,6 +120,7 @@ import {
   TaskFolder,
   TaskFolderError,
   WorkspaceAddTaskFolderRepositoryInput,
+  WorkspaceRemoveTaskFolderRepositoryInput,
   WorkspaceApproveLayoutCommandsInput,
   WorkspaceLayoutCommandsInput,
   WorkspaceLayoutCommandsResult,
@@ -127,8 +128,10 @@ import {
   WorkspaceListFoldersResult,
   WorkspaceScanFoldersInput,
   WorkspaceScanFoldersResult,
+  WorkspaceSubscribeTaskFoldersInput,
   WorkspaceTaskFolderInput,
   WorkspaceTaskFolderResult,
+  WorkspaceTaskFoldersEvent,
 } from "./workspaceFolders.ts";
 import {
   AgentSessionImportInput,
@@ -538,7 +541,9 @@ export const WS_METHODS = {
   workspaceListFolders: "workspace.listFolders",
   workspaceScanFolders: "workspace.scanFolders",
   workspaceTaskFolder: "workspace.taskFolder",
+  workspaceSubscribeTaskFolders: "workspace.subscribeTaskFolders",
   workspaceAddTaskFolderRepository: "workspace.addTaskFolderRepository",
+  workspaceRemoveTaskFolderRepository: "workspace.removeTaskFolderRepository",
   workspaceLayoutCommands: "workspace.layoutCommands",
   workspaceApproveLayoutCommands: "workspace.approveLayoutCommands",
   filesystemGetMetadata: "filesystem.getMetadata",
@@ -1885,10 +1890,26 @@ const WsWorkspaceTaskFolderRpc = Rpc.make(WS_METHODS.workspaceTaskFolder, {
   error: Schema.Union([TaskFolderError, EnvironmentAuthorizationError]),
 });
 
+const WsWorkspaceSubscribeTaskFoldersRpc = Rpc.make(WS_METHODS.workspaceSubscribeTaskFolders, {
+  payload: WorkspaceSubscribeTaskFoldersInput,
+  success: WorkspaceTaskFoldersEvent,
+  error: Schema.Union([TaskFolderError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
 const WsWorkspaceAddTaskFolderRepositoryRpc = Rpc.make(
   WS_METHODS.workspaceAddTaskFolderRepository,
   {
     payload: WorkspaceAddTaskFolderRepositoryInput,
+    success: TaskFolder,
+    error: Schema.Union([TaskFolderError, EnvironmentAuthorizationError]),
+  },
+);
+
+const WsWorkspaceRemoveTaskFolderRepositoryRpc = Rpc.make(
+  WS_METHODS.workspaceRemoveTaskFolderRepository,
+  {
+    payload: WorkspaceRemoveTaskFolderRepositoryInput,
     success: TaskFolder,
     error: Schema.Union([TaskFolderError, EnvironmentAuthorizationError]),
   },
@@ -2882,7 +2903,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsWorkspaceListFoldersRpc,
   WsWorkspaceScanFoldersRpc,
   WsWorkspaceTaskFolderRpc,
+  WsWorkspaceSubscribeTaskFoldersRpc,
   WsWorkspaceAddTaskFolderRepositoryRpc,
+  WsWorkspaceRemoveTaskFolderRepositoryRpc,
   WsWorkspaceLayoutCommandsRpc,
   WsWorkspaceApproveLayoutCommandsRpc,
   WsFilesystemGetMetadataRpc,
