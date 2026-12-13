@@ -227,6 +227,8 @@ import * as OrchestrationEventStore from "./persistence/OrchestrationEventStore.
 import { userFacingDispatchErrorMessage } from "./orchestration-v2/UserFacingErrors.ts";
 import * as ProviderRegistry from "./provider/ProviderRegistry.ts";
 import * as SecretCheck from "./secrets/SecretCheck.ts";
+import { VaultOperationError } from "@t3tools/contracts";
+import * as VaultService from "./vault/VaultService.ts";
 import * as AcpRegistrySessions from "./provider/AcpRegistrySessions.ts";
 import * as ProviderInstanceRegistry from "./provider/ProviderInstanceRegistry.ts";
 import * as AcpRegistrySupport from "@t3tools/provider-acp-registry/server/AcpRegistrySupport";
@@ -2229,6 +2231,18 @@ export const layerWsRpc = (
       const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
       const sourceControlDiscovery = yield* SourceControlDiscovery.SourceControlDiscovery;
       const secretCheck = yield* SecretCheck.SecretCheck;
+      const optionalVaultService = yield* Effect.serviceOption(VaultService.VaultService);
+      const withVaultService = <A>(
+        run: (vault: VaultService.VaultService["Service"]) => Effect.Effect<A, VaultOperationError>,
+      ): Effect.Effect<A, VaultOperationError> =>
+        Option.isSome(optionalVaultService)
+          ? run(optionalVaultService.value)
+          : Effect.fail(
+              new VaultOperationError({
+                code: "crypto_error",
+                detail: "T3 Vault service is not initialized on this server.",
+              }),
+            );
       const otlpEndpointCheck = yield* OtlpEndpointCheck.OtlpEndpointCheck;
       const textGenerators = yield* TextGenerators.TextGenerators;
       const sourceControlRepositories =
@@ -3787,6 +3801,44 @@ export const layerWsRpc = (
           }),
         [WS_METHODS.serverDiscoverSourceControl]: (_input) => sourceControlDiscovery.discover,
         [WS_METHODS.serverCheckSecretSource]: (input) => secretCheck.check(input.source),
+        [WS_METHODS.vaultGetSnapshot]: () => withVaultService((v) => v.getSnapshot()),
+        [WS_METHODS.vaultUpsertSecret]: (input) =>
+          withVaultService((v) => v.upsertSecret(input, { actor: "user" })),
+        [WS_METHODS.vaultDeleteSecret]: (input) =>
+          withVaultService((v) => v.deleteSecret(input, { actor: "user" })),
+        [WS_METHODS.vaultRevealSecret]: (input) =>
+          withVaultService((v) => v.revealSecret(input, { actor: "user" })),
+        [WS_METHODS.vaultImportDotEnv]: (input) =>
+          withVaultService((v) => v.importDotEnv(input, { actor: "user" })),
+        [WS_METHODS.vaultUpsertApiKey]: (input) =>
+          withVaultService((v) => v.upsertApiKey(input, { actor: "user" })),
+        [WS_METHODS.vaultDeleteApiKey]: (input) =>
+          withVaultService((v) => v.deleteApiKey(input, { actor: "user" })),
+        [WS_METHODS.vaultExecuteHttp]: (input) =>
+          withVaultService((v) => v.executeHttp(input, { actor: "user" })),
+        [WS_METHODS.vaultUpsertCliProfile]: (input) =>
+          withVaultService((v) => v.upsertCliProfile(input, { actor: "user" })),
+        [WS_METHODS.vaultDeleteCliProfile]: (input) =>
+          withVaultService((v) => v.deleteCliProfile(input, { actor: "user" })),
+        [WS_METHODS.vaultRunCli]: (input) =>
+          withVaultService((v) => v.runCli(input, { actor: "user" })),
+        [WS_METHODS.vaultRunWithSecrets]: (input) =>
+          withVaultService((v) => v.runWithSecrets(input, { actor: "user" })),
+        [WS_METHODS.vaultUpdateShieldConfig]: (input) =>
+          withVaultService((v) => v.updateShieldConfig(input, { actor: "user" })),
+        [WS_METHODS.vaultCheckShieldPath]: (input) =>
+          withVaultService((v) => v.checkShieldPath(input, { actor: "user" })),
+        [WS_METHODS.vaultUpdateSudoConfig]: (input) =>
+          withVaultService((v) => v.updateSudoConfig(input, { actor: "user" })),
+        [WS_METHODS.vaultSetSudoPassword]: (input) =>
+          withVaultService((v) => v.setSudoPassword(input, { actor: "user" })),
+        [WS_METHODS.vaultExecuteSudo]: (input) =>
+          withVaultService((v) => v.executeSudo(input, { actor: "user" })),
+        [WS_METHODS.vaultCreateGrant]: (input) =>
+          withVaultService((v) => v.createGrant(input, { actor: "user" })),
+        [WS_METHODS.vaultRevokeGrant]: (input) =>
+          withVaultService((v) => v.revokeGrant(input, { actor: "user" })),
+        [WS_METHODS.vaultListAudit]: (input) => withVaultService((v) => v.listAudit(input)),
         [WS_METHODS.serverGetTraceDiagnostics]: (_input) =>
           TraceDiagnostics.readTraceDiagnostics({
             traceFilePath: config.serverTracePath,

@@ -8363,7 +8363,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitud de cambios", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "solicitud de cambios",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8372,7 +8376,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitudes de cambios", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "solicitudes de cambios",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -13574,7 +13582,17 @@
   "ec4bf0bce12d6b9c": "Vinculando...",
   "3e42814d5a07cf27": "Vincular",
   "2fa87a620c5db1e0": "Vincular pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " quiere fusionar en ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " quiere fusionar en ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "No se pudo guardar el acceso de los mantenedores",
   "0132728080519974": [
     "No se pudo copiar el enlace de la ",
@@ -15224,7 +15242,14 @@
   "90084d8fffa782d8": "Vinculada por ti",
   "d7ed527e069220cf": "Creada desde este hilo",
   "8f6d43742110dd63": "Vinculada por el agente",
-  "a3d03da7c8b9912e": ["vinculada", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "vinculada",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Encontrada en la pila",
   "edd5611a96a67013": "Descartada",
   "3d6039f3e56f6448": "Esperando el estado del host",
@@ -15257,10 +15282,24 @@
   "5f029a6440de2840": "Elementos vinculados no disponibles",
   "f4c3f09d10b451b3": "El entorno del hilo no está disponible.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " vinculada"], "other": [["count"], " vinculadas"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " vinculada"],
+        "other": [["count"], " vinculadas"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " abierta"], "other": [["count"], " abiertas"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " abierta"],
+        "other": [["count"], " abiertas"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Siguiendo: el agente se activa cuando terminan las comprobaciones, alguien comenta o la rama tiene conflictos",
   "15a560968264b0ed": "Abrir",
@@ -15944,7 +15983,16 @@
   "e05df18a60c4310e": "Política compartida",
   "1a242d5421628927": "Controla si el trabajo en segundo plano puede ejecutarse cuando vence un intervalo suscrito.",
   "77fdf9a4e5c0285d": "Actualiza en segundo plano el estado de las ramas remotas.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "segundo",
+        "other": "segundos"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalo de estado de los proveedores",
   "bae66b38e31db722": "Actualiza la disponibilidad, las versiones y el estado de autenticación de los proveedores. Las actualizaciones del catálogo de modelos siguen a las comprobaciones de actualización de proveedores.",
   "4105164e21ea3baf": "Monitor de energía del host",
@@ -18881,7 +18929,6 @@
     },
     " para gestionar sus proveedores de secretos."
   ],
-  "13d4f258e93f1dc1": "Conecta un entorno para gestionar los proveedores de secretos de los que leen sus variables de proveedor.",
   "88466f5a03be2419": "Ajuste de todo el entorno. Selecciona un entorno para cambiarlo.",
   "086f5a6d6476d383": [
     "¿Quitar ",
@@ -23446,5 +23493,344 @@
   "66825eec862c9c1c": "Activa solo lo que quieras probar. Puedes desactivar cualquiera de ellas aquí más adelante.",
   "454bb336dd9f898e": "Volver",
   "0cba1f5dd57f69fe": "Entendido",
-  "7fb7ec3e37bcad13": "No se pudo guardar. Inténtalo de nuevo."
+  "7fb7ec3e37bcad13": "No se pudo guardar. Inténtalo de nuevo.",
+  "13a7535846656262": ["Use a T3 Local Vault reference like ", ["example"], "."],
+  "11c061e96344e9e6": "Checked T3 Vault status",
+  "4e3ec2a6ab1da885": "Tried to check T3 Vault status",
+  "bf4b53b27de3dc59": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Ran ", ["count"], " CLI Vault command"],
+        "other": ["Ran ", ["count"], " CLI Vault commands"]
+      }
+    ]
+  ],
+  "d2371655555933c1": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to run ", ["count"], " CLI Vault command"],
+        "other": ["Tried to run ", ["count"], " CLI Vault commands"]
+      }
+    ]
+  ],
+  "6ac464a88e256a3c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Sent ", ["count"], " API Keys Gateway request"],
+        "other": ["Sent ", ["count"], " API Keys Gateway requests"]
+      }
+    ]
+  ],
+  "6b543cacbf06efbd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to send ", ["count"], " API Keys Gateway request"],
+        "other": ["Tried to send ", ["count"], " API Keys Gateway requests"]
+      }
+    ]
+  ],
+  "c7d3f3c9d840c397": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Ran ", ["count"], " command with vault secrets"],
+        "other": ["Ran ", ["count"], " commands with vault secrets"]
+      }
+    ]
+  ],
+  "3d4aea36aa4b15bf": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to run ", ["count"], " command with vault secrets"],
+        "other": ["Tried to run ", ["count"], " commands with vault secrets"]
+      }
+    ]
+  ],
+  "f3e6c12fbcd6081e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Ran ", ["count"], " Managed Sudo command"],
+        "other": ["Ran ", ["count"], " Managed Sudo commands"]
+      }
+    ]
+  ],
+  "119f5d4d19976559": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to run ", ["count"], " Managed Sudo command"],
+        "other": ["Tried to run ", ["count"], " Managed Sudo commands"]
+      }
+    ]
+  ],
+  "d64466233f09d928": "Connect an environment to manage its encrypted vault, API keys, CLI profiles, Secret Shield, and Managed Sudo.",
+  "b08660e69d05d0df": "T3 Vault",
+  "8c13fcde7f633099": "vault encrypted secrets key backend aes gcm",
+  "4684d41a42f29f8e": "Environment variables",
+  "c1d3aa26e8afd039": "env dotenv secret global project folder import",
+  "b2a974006cd5397e": "API Keys Gateway",
+  "2e268073ca08c1b1": "http proxy bearer header basic query host allowlist api key",
+  "ee5d910c34f80632": "CLI Vault",
+  "3327f00c0a2bdb97": "aws gh gcloud sentry twilio stripe eas vercel supabase kubectl docker cli",
+  "3e75ffa3865aad09": "Agent Secret Shield",
+  "1761a4d8feab921b": "shield scrub sanitize dotenv ssh key protect",
+  "0affb954e518c18b": "Managed Sudo",
+  "f8712e80d167ffcf": "sudo password ttl unlock lock root",
+  "ecc3b869d17eca21": "Temporary grants",
+  "4f49012e275f52ba": "grant approval temporary single use ttl",
+  "346e07c548920932": "Vault audit log",
+  "26feabed15196782": "audit chain sha256 tamper log history",
+  "cf6899b7ee67f2fb": "No API gateway keys configured.",
+  "055cc27d76766a5a": "Save API credentials with a host allowlist so agents call external APIs through the gateway without seeing the key.",
+  "4105df47c6d19837": "Profile name must use lowercase letters, numbers, dots, dashes, or underscores.",
+  "554e832286d4be4d": "Base URL must start with http:// or https://.",
+  "6ad175b2acfcef3f": "Enter the API key secret value.",
+  "18648df4ca33e391": "Select a project for project scope.",
+  "6362bf01ad14da2d": "Enter a folder path.",
+  "625c0a722530bbc6": ["Updated ", ["name"]],
+  "bde9e40c80e13334": ["Saved ", ["name"]],
+  "c8c637e162937c4d": "Add API gateway key",
+  "b1436b2f5666f26a": "Production billing",
+  "78276ec3e83a7edb": "Add API key",
+  "8baf8bea22ea7642": "Approval required",
+  "c1bdb2c82c1817bf": [
+    "Allowed hosts: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "ac923328d45f2025": [
+    "Delete API key ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "?"
+  ],
+  "03e8f1e64f788e9c": "Gateway HTTP requests using this profile will fail immediately until recreated.",
+  "1c44d658e9e7af23": "Delete API key",
+  "552728e7fe28b53d": "The gateway injects authentication headers on allowed hosts only and scrubs echoed tokens from responses.",
+  "e9db87b447ed19bb": "Profile slug",
+  "9e0a5ce8e542e69c": "New API key (leave blank to keep current)",
+  "c9fdec6c51433292": "Auth method",
+  "be75adba6e52fb78": "Bearer",
+  "d3abd691a54e279f": "Custom header",
+  "ab4aff0860b8c4d1": "Basic Auth",
+  "c344bcae43d04d20": "Query param",
+  "cfadc17cd3ded991": "Approval",
+  "aa1f880868ad8fa2": "Require grant",
+  "b52b3494c8521c77": "Header name",
+  "583ba9cf5945c8d9": "Header prefix",
+  "3d5b5e627c08d31f": "Query parameter name",
+  "64a32eb216fe5539": "Allowed hosts (comma-separated, optional)",
+  "5932e39f562fbbdf": "Scope",
+  "f809264e08dbdbe2": "Global",
+  "a607fcc7fb9f6cec": "Note (optional)",
+  "2ec3059d5e44fe4e": "Save API key",
+  "65248cf91228e9fa": "No CLI Vault profiles configured.",
+  "6acaf9cf411079f6": "Connect AWS, GitHub, Google Cloud, Stripe, Sentry, Twilio, EAS, Vercel, Supabase, kubectl, Docker, or custom CLIs with sealed credentials.",
+  "3ded779e2f54cb11": [["count"], " env bindings"],
+  "cf22613bd996c088": "Profile slug must use lowercase letters, numbers, dots, dashes, or underscores.",
+  "bb52050cfc878994": "Enter the CLI binary name or path.",
+  "5cc967cbd3e4879d": "Add CLI Vault profile",
+  "04be2b7954a2eba1": ["Existing keys: ", ["keys"]],
+  "75ad1a8cd26caa4b": "Read-only AWS account",
+  "19f327412bbbab75": "Add CLI profile",
+  "bafbc5f2a8add14a": [
+    "Allowed subcommands: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "c3a8043e2f57b245": [
+    "Delete CLI profile ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "?"
+  ],
+  "3cfa82281fe3a8ef": "Agents and CLI commands referencing this profile will no longer be able to run it.",
+  "04a4847993651a8a": "Delete profile",
+  "4ab4b68c30c6e087": "Credentials are injected directly into the child process environment with shell expansion disabled and stdout/stderr scrubbed.",
+  "ab05a880f42d7506": "Provider preset",
+  "fc7969e0c9b34a1e": "Binary",
+  "389705b30b94d052": "Vault secret mappings (ENV_VAR=SECRET_NAME, one per line)",
+  "996e3789a0a6b321": "Inline sealed credentials (ENV_VAR=VALUE, optional)",
+  "2463a86665762926": "Allowed subcommands (optional)",
+  "8c30ddf6dd76a319": "Save profile",
+  "3aede2c92f9fd819": "Revoked temporary grant",
+  "a9aa4f71e92dc662": "No active temporary grants.",
+  "1e9620351740c729": "Create a short-lived grant when a profile, secret, shielded path, or high-risk sudo command requires approval.",
+  "fba1ea216e51cf38": ["Expires at ", ["time"]],
+  "0235e91566c3a5dc": "Revoke grant",
+  "8b698093929b6f92": "Refresh audit log",
+  "b881aec989245a93": "No vault activity recorded yet.",
+  "a84d5d53ec5a3f21": "Every secret write, reveal, gateway request, CLI execution, shield check, and sudo command is recorded in a SHA-256 hash chain.",
+  "1c588f8d3898e190": ["Created temporary grant for ", ["target"]],
+  "6b811e508e322f6f": "Create grant",
+  "c8c74b35b3a5a70f": "Single-use",
+  "534283a78b8c6900": "Chain valid",
+  "9640997bb971f45f": "Chain tampered",
+  "58f5efaf2ac78d56": "Create temporary grant",
+  "334e5c7538240b14": "Temporarily authorizes an approval-gated secret, CLI profile, API key, shielded path, or high-risk sudo command.",
+  "3a5e99c439177467": "Target type",
+  "0b1e7ef86c84eb38": "CLI profile",
+  "41dc2a94d0893410": "Env secret",
+  "870b7ce44253157a": "Shielded path",
+  "ca334d2fc55ced76": "Managed Sudo",
+  "cdf97072b313d1cd": "1 minute",
+  "b541d2c5cbbe4f9d": "5 minutes",
+  "0d5bb9ade67c18b9": "15 minutes",
+  "61db16cb495dbcf2": "1 hour",
+  "d344ef3b9e6b6d01": "Target name or path",
+  "ef72aa560b77e35a": "Action",
+  "6f849b7147c63011": "Single-use (revoke immediately after one matching operation)",
+  "835faedc69db33c4": [
+    "Grant ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "6bd1cfbee6dd315d": "Updated protected patterns",
+  "5a5b4dd7bdd2391b": "Updated Managed Sudo allowlist",
+  "0f24bbe4625d575b": "Managed Sudo session locked",
+  "7d797cfb8e83efaa": "Shield enforcement mode",
+  "cba7f8caff996515": "Controls how T3 Code guards sensitive files and scrubs agent subprocess output.",
+  "bc72106507fbfa25": "Child environment sanitization",
+  "c27889a20deeac47": "Strips ambient credentials before launching vault-managed subprocesses.",
+  "1b16168ef4aceadf": "Protect .env files",
+  "4214ea69bbaa95f7": "Blocks direct agent reads of .env, .env.local, and symlinks pointing to them while allowing .env.example.",
+  "5419b65f5c7cbbb6": "Protect SSH keys",
+  "8139b83d8bd4cdea": "Blocks direct agent reads of private keys inside ~/.ssh.",
+  "a1c715eed69f0f64": "Custom protected path patterns",
+  "4867cf6afef0282c": "Comma-separated globs such as *.pem, *.key, or credentials.json.",
+  "12021da64c08e7a8": [
+    "In-memory session expires at ",
+    ["time"],
+    ". Destructive commands and shells stay blocked."
+  ],
+  "d19e2001580763b9": "Holds your sudo password encrypted in memory for a short TTL and delivers it only over stdin without shell expansion.",
+  "ed96f7e5afe93c48": "Session TTL",
+  "03fd1791fca248e3": "Automatically zeroes and clears the in-memory sudo password after this duration.",
+  "9eb41b3eadfbbd43": "Require grant for system-modifying commands",
+  "c9b03772e8d8608e": "Requires an explicit temporary grant before running system_modify commands via Managed Sudo.",
+  "ba0fde6b6632d793": "Allowed sudo commands (optional)",
+  "0432fe788ecf7778": "Comma-separated binary names (for example dpkg, systemctl, apt-get). Leave empty to allow all non-destructive commands.",
+  "2e4c7687a0e4b77a": ["Managed Sudo unlocked for ", ["minutes"], " minutes"],
+  "b4a7003b50007b5a": "Soft scrub",
+  "c42a0fb28e41730e": "Strict",
+  "1cd485b25a8d5909": "Standard",
+  "842e59c17c1dcf99": "Lock session",
+  "ce76b75f0d579662": "Unlock session",
+  "7227f9ba236102c7": "Enable Managed Sudo",
+  "96368eb12c9dcdec": "Unlocked",
+  "814aeb3be245e800": "Locked",
+  "1f418fcb8411ec40": "30 minutes",
+  "2948409cd20a3c8e": "60 minutes",
+  "bfe9fbb2bd85fc3e": "Unlock Managed Sudo",
+  "6f386ae57087fc19": [
+    "Your password is encrypted in RAM only (never written to disk) and cleared automatically after ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " minutes."
+  ],
+  "97a1bb29337a9b6e": "System sudo password",
+  "f740cd7d477cf9d4": ["Copied ", ["name"]],
+  "ec88119e5d2dfbe2": "Global",
+  "7d06caf95563e57b": ["Project: ", ["title"]],
+  "08299e632d0cde05": ["Folder: ", ["path"]],
+  "33f27c41f7073d91": "No environment secrets stored yet.",
+  "3c1162174f952f76": "Save encrypted variables scoped globally, per project, or per folder, or import a .env file.",
+  "8b03cb50b35c5a36": ["Hide ", ["name"]],
+  "a317dff4904ede13": ["Reveal ", ["name"]],
+  "ebb50771585d17b6": ["Copy ", ["name"]],
+  "bd430337e6c3e5a2": "Secret name must look like an environment variable (for example API_KEY).",
+  "04adb1ab2de4d28c": "Enter a secret value.",
+  "1f513a9720ef92d5": "Add encrypted secret",
+  "92b3e2fb34939a28": "Enter secret value",
+  "4779e7579dc82980": "Staging credentials",
+  "1284127c1388ee9c": "Paste one or more KEY=VALUE lines to import.",
+  "53db7824771aa015": [
+    "Imported ",
+    ["imported"],
+    ", updated ",
+    ["updated"],
+    ", skipped ",
+    ["skipped"]
+  ],
+  "4c92bd82d699e929": "Import .env",
+  "2a3fb5d7391611a6": "Add secret",
+  "a65ad03dda72be9a": "All",
+  "56daf61934892f43": [
+    "Delete secret ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "?"
+  ],
+  "dca6fad56c25e75e": "This permanently removes the encrypted value from the local vault. Commands and CLI profiles mapped to it will no longer receive it.",
+  "451cf814aa956be5": "Delete secret",
+  "4af9515f892f4442": "Stored with AES-256-GCM encryption. Agents can use it through vault commands without reading the raw value.",
+  "e05bfb22213ea0e2": "Variable name",
+  "90ca68ec5000e888": "New value (leave blank to keep current)",
+  "a60434fe035b9eb1": "Secret value",
+  "35dfd187a3f73c68": "Kind",
+  "ea091acc90c17528": "Env variable",
+  "dedd17a68f1cf902": "CLI credential",
+  "bd4b3727d6fe7bc3": "Sudo",
+  "f52d85dc91ae72dd": "Save secret",
+  "2f07e2b9716dfc8c": "Import .env variables",
+  "526650a6644f9171": "Paste lines from a .env file. Values are encrypted immediately and never stored in plain text.",
+  "da4b404ca5c6520b": "Target scope",
+  "1798aab5398b31ac": "Overwrite existing",
+  "b15730453e3ddf91": ".env content",
+  "7ac6bb90de57b8f2": "Import variables",
+  "de5df69ed929e287": "Could not load T3 Vault",
+  "0e8cfd7af0430953": "Check that the connected environment supports the T3 Vault RPCs and your session has manage-providers permission.",
+  "73d070b68527dddd": "Loading T3 Vault...",
+  "fbc15534810f36ca": ["Reading encrypted metadata from ", ["label"], "."],
+  "a0d47d6395966a8d": "Environment key (T3CODE_VAULT_MASTER_KEY)",
+  "c1da8818d6af7a30": "OS Keychain",
+  "7928370e34ce2953": "Local key file (0600)",
+  "5a128ab97f863faa": "Refresh vault",
+  "24e443182f9c37c7": [
+    ["secrets"],
+    " env secrets · ",
+    ["apiKeys"],
+    " API keys · ",
+    ["cliProfiles"],
+    " CLI profiles · Shield: ",
+    ["mode"]
+  ],
+  "8ff92249bbdd6716": [
+    "Encrypted vault on ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "c304dce70f98ea0b": "Audit valid",
+  "7680d376a4ededa9": "Audit tampered",
+  "e169a65edb9d1743": "Viewing in read-only mode because a project scope is selected. Switch the scope above to an environment to edit vault entries."
 }
