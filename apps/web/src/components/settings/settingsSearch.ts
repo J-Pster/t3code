@@ -564,7 +564,11 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Thread groups"),
     to: "/settings/labs",
     scope: "environment-defaults",
-    searchTerms: [msg("beta group related threads sidebar machines")],
+    searchTerms: [
+      msg(
+        "beta group related threads sidebar machines add to group move to group organize by topic projects forks subagents",
+      ),
+    ],
   },
   {
     id: "boring-sidebar-multiline",
@@ -807,6 +811,20 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/providers",
     scope: "environment-defaults",
     searchTerms: [msg("claude context compaction idle cache tokens usage summary resume")],
+  },
+  {
+    id: "wakatime-tracking",
+    title: msg("Hour Tracking (WakaTime)"),
+    to: "/settings/tools",
+    scope: "environment-defaults",
+    searchTerms: [msg("wakatime wakapi hours time tracking heartbeat offline queue oauth api key")],
+  },
+  {
+    id: "wakatime-relay",
+    title: msg("WakaTime Relay Mode"),
+    to: "/settings/tools",
+    scope: "environment-defaults",
+    searchTerms: [msg("wakatime relay multi root rotation weights projects")],
   },
   {
     id: "auto-settle-merged-threads",

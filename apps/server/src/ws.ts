@@ -2,6 +2,7 @@ import {
   AgentToolsListError,
   GitCommandError,
   OrchestrationDispatchCommandError,
+  WakaTimeError,
 } from "@t3tools/contracts";
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- A synchronous digest inside the pure provider mapping.
 import * as NodeCrypto from "node:crypto";
@@ -23,6 +24,7 @@ import * as PeerLinkRequests from "./peer/PeerLinkRequests.ts";
 import * as PeerLinks from "./peer/PeerLinks.ts";
 import * as PeerThreadRelay from "./peer/PeerThreadRelay.ts";
 import * as ThreadHandoff from "./peer/handoff/ThreadHandoff.ts";
+import * as WakaTimeService from "./wakatime/WakaTimeService.ts";
 
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
@@ -296,7 +298,7 @@ import * as BackgroundPolicy from "./background/BackgroundPolicy.ts";
 import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import { requiredScopeForDeviceList, rpcAuthorizationError } from "./auth/RpcAuthorization.ts";
 import * as RpcAuthorization from "./auth/RpcAuthorization.ts";
-import { RpcInstrumentation, rpcInstrumentationLayer } from "./observability/RpcInstrumentation.ts";
+import * as RpcInstrumentation from "./observability/RpcInstrumentation.ts";
 import * as ProcessDiagnostics from "./diagnostics/ProcessDiagnostics.ts";
 import * as ProcessResourceMonitor from "./diagnostics/ProcessResourceMonitor.ts";
 import * as ResourceTelemetry from "./resourceTelemetry/ResourceTelemetry.ts";
@@ -1203,7 +1205,7 @@ function projectFileFailureContext(
 const PROVIDER_STATUS_DEBOUNCE_MS = 200;
 
 // Middleware added later wraps middleware added earlier, so instrumentation wraps authorization.
-const ServerWsRpcGroup = WsRpcGroup.middleware(RpcInstrumentation);
+const ServerWsRpcGroup = WsRpcGroup.middleware(RpcInstrumentation.RpcInstrumentation);
 
 // RpcGroup.toLayer derives each handler's requirements by scanning every RPC in
 // the group, so its type cost grows with handlers × RPCs. Near 200 methods that
@@ -1659,6 +1661,24 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
   },
 );
 
+// Subscribers receive the same committed object. Share the compact identity, so
+// neither slow consumers nor reads waiting on SQLite keep transcript bodies alive.
+const liveShellEvents = new WeakMap<ApplicationStoredEvent, ShellApplicationEvent>();
+const projectLiveShellEvent = (stored: ApplicationStoredEvent) => {
+  const existing = liveShellEvents.get(stored);
+  if (existing) return existing;
+  const compact = toShellApplicationEvent(stored);
+  liveShellEvents.set(stored, compact);
+  return compact;
+};
+type ShellRead = ReturnType<
+  ThreadManagementService.ThreadManagementService["Service"]["getThreadShell"]
+>;
+const shellReads = new WeakMap<
+  Extract<ShellApplicationEvent, { event: unknown }>["event"],
+  ShellRead
+>();
+
 export const subscribeOrchestrationV2Shell = Effect.fn("ws.orchestrationV2.subscribeShell")(
   function* (input: {
     readonly afterSequence?: number;
@@ -1752,24 +1772,42 @@ export const subscribeOrchestrationV2Shell = Effect.fn("ws.orchestrationV2.subsc
       events: ReadonlyArray<ShellApplicationEvent>,
     ) {
       const coalesced = coalesceShellApplicationEvents(events);
-      const threadIds = coalesced.flatMap((stored) =>
-        "aggregateKind" in stored ? [] : [stored.event.threadId],
+      const missing = coalesced.flatMap((stored) =>
+        "event" in stored && !shellReads.has(stored.event) ? [stored.event] : [],
       );
-      // A failed batch can't name its thread, so the scalar reads below report which one is bad.
-      const batch =
-        threadIds.length > 1
-          ? yield* threadManagement
-              .getShellSnapshot({ threadIds })
-              .pipe(Effect.orElseSucceed(() => null))
-          : null;
-      const batchedShells =
-        batch === null
-          ? null
-          : new Map(
-              [...batch.threads, ...batch.archivedThreads].map(
-                (shell) => [shell.id, shell] as const,
+      // Share work only for this exact commit. Each socket still filters and
+      // coalesces independently, and a new commit gets its own read immediately.
+      if (missing.length > 0) {
+        const threadIds = missing.map(({ threadId }) => threadId);
+        const readBatch = yield* Effect.cached(
+          threadIds.length > 1
+            ? threadManagement.getShellSnapshot({ threadIds }).pipe(
+                Effect.map(
+                  (batch) =>
+                    new Map(
+                      [...batch.threads, ...batch.archivedThreads].map(
+                        (shell) => [shell.id, shell] as const,
+                      ),
+                    ),
+                ),
+                Effect.orElseSucceed(() => null),
+              )
+            : Effect.succeed(null),
+        );
+        for (const key of missing) {
+          if (shellReads.has(key)) continue;
+          const read = yield* Effect.cached(
+            readBatch.pipe(
+              Effect.flatMap((batch) =>
+                batch === null
+                  ? threadManagement.getThreadShell(key.threadId)
+                  : Effect.succeed(batch.get(key.threadId) ?? null),
               ),
-            );
+            ),
+          );
+          shellReads.set(key, read);
+        }
+      }
       return yield* Effect.forEach(
         coalesced,
         (stored) =>
@@ -1777,11 +1815,7 @@ export const subscribeOrchestrationV2Shell = Effect.fn("ws.orchestrationV2.subsc
             if ("aggregateKind" in stored) {
               return yield* projectItem(stored);
             }
-            const threadId = stored.event.threadId;
-            const shell =
-              batchedShells === null
-                ? yield* threadManagement.getThreadShell(threadId)
-                : (batchedShells.get(threadId) ?? null);
+            const shell = yield* shellReads.get(stored.event)!;
             return shellStreamItemFromThreadShell({ stored, shell });
           }),
         { concurrency: 8 },
@@ -1800,7 +1834,7 @@ export const subscribeOrchestrationV2Shell = Effect.fn("ws.orchestrationV2.subsc
         toShellStream(
           applicationEvents.streamProjectedApplicationEvents({
             afterSequence,
-            project: toShellApplicationEvent,
+            project: projectLiveShellEvent,
             filter: filterSubagentTranscript,
           }),
         ),
@@ -2170,6 +2204,18 @@ export const layerWsRpc = (
       const peerThreadRelay = yield* PeerThreadRelay.PeerThreadRelay;
       const peerClientPairing = yield* PeerClientPairing.PeerClientPairing;
       const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
+      const wakatimeOption = yield* Effect.serviceOption(WakaTimeService.WakaTimeService);
+      const requireWakaTime = () =>
+        Effect.fromOption(wakatimeOption).pipe(
+          Effect.tapError((cause) => Effect.logDebug("WakaTimeService is not provided", { cause })),
+          Effect.mapError(
+            () =>
+              new WakaTimeError({
+                code: "storage_error",
+                detail: "WakaTime service is not available on this server.",
+              }),
+          ),
+        );
       const startup = yield* ServerRuntimeStartup.ServerRuntimeStartup;
       const workspaceEntries = yield* WorkspaceEntries.WorkspaceEntries;
       const workspaceFolders = yield* WorkspaceFolders.WorkspaceFolders;
@@ -3726,6 +3772,18 @@ export const layerWsRpc = (
             Effect.andThen(threadHandoff.cancel(input)),
             Effect.as({}),
           ),
+        [WS_METHODS.wakatimeGetSnapshot]: () =>
+          requireWakaTime().pipe(Effect.flatMap((service) => service.getSnapshot())),
+        [WS_METHODS.wakatimeUpdateConfig]: (input) =>
+          requireWakaTime().pipe(Effect.flatMap((service) => service.updateConfig(input))),
+        [WS_METHODS.wakatimeTestConnection]: () =>
+          requireWakaTime().pipe(Effect.flatMap((service) => service.testConnection())),
+        [WS_METHODS.wakatimeRecordHeartbeat]: (input) =>
+          requireWakaTime().pipe(Effect.flatMap((service) => service.recordHeartbeat(input))),
+        [WS_METHODS.wakatimeFlushQueue]: () =>
+          requireWakaTime().pipe(Effect.flatMap((service) => service.flushQueue())),
+        [WS_METHODS.wakatimeRefreshToday]: (input) =>
+          requireWakaTime().pipe(Effect.flatMap((service) => service.refreshToday(input))),
         [WS_METHODS.serverGetSettings]: (_input) =>
           Effect.map(serverSettings.getSettings, (settings) =>
             ServerSettings.redactServerSettingsForClient(settings, settingsClient),
@@ -4785,6 +4843,7 @@ export const layer = Layer.unwrap(
     const peerThreadRelay = yield* PeerThreadRelay.PeerThreadRelay;
     const peerClientPairing = yield* PeerClientPairing.PeerClientPairing;
     const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
+    const wakatimeOption = yield* Effect.serviceOption(WakaTimeService.WakaTimeService);
     const sql = yield* SqlClient.SqlClient;
     return HttpRouter.add(
       "GET",
@@ -4850,7 +4909,10 @@ export const layer = Layer.unwrap(
                         })
                         .pipe(Effect.ignore);
                 }),
-                rpcInstrumentationLayer,
+                RpcInstrumentation.makeRpcInstrumentationLayer({
+                  userAgent: request.headers["user-agent"],
+                  surface: clientAnalyticsProps.surface,
+                }),
               ),
             ),
             Effect.forkScoped,
@@ -4904,6 +4966,11 @@ export const layer = Layer.unwrap(
               Layer.provide(Layer.succeed(PeerThreadRelay.PeerThreadRelay, peerThreadRelay)),
               Layer.provide(Layer.succeed(PeerClientPairing.PeerClientPairing, peerClientPairing)),
               Layer.provide(Layer.succeed(ThreadHandoff.ThreadHandoff, threadHandoff)),
+              Layer.provide(
+                Option.isSome(wakatimeOption)
+                  ? Layer.succeed(WakaTimeService.WakaTimeService, wakatimeOption.value)
+                  : Layer.empty,
+              ),
               Layer.provide(
                 SourceControlDiscovery.layer.pipe(
                   Layer.provide(
