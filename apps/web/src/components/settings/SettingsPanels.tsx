@@ -37,7 +37,7 @@ import {
   managedUpdatesDenial,
   managedUpdatesMessage,
 } from "@t3tools/client-runtime/contract-labels";
-import { desktopUpdateChannelOf } from "@t3tools/shared/cliRelease";
+import { desktopDownloadPage, desktopUpdateChannelOf } from "@t3tools/shared/cliRelease";
 import { createModelSelection, pickModelSelection } from "@t3tools/shared/model";
 import { resolvePastedPath } from "@t3tools/shared/path";
 import * as Equal from "effect/Equal";
@@ -54,6 +54,7 @@ import {
   getDesktopUpdateInstallConfirmationMessage,
   installDesktopUpdate,
   isDesktopUpdateButtonDisabled,
+  manualUpdateGuidance,
   resolveDesktopUpdateButtonAction,
 } from "../../components/desktopUpdate.logic";
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
@@ -354,9 +355,27 @@ function AboutVersionSection() {
   const buttonLabel =
     actionLabel[action] ?? statusLabel[updateState?.status ?? ""] ?? gt`Check for Updates`;
   const description =
-    action === "download" || action === "install"
-      ? gt`Update available.`
-      : (disabledReason ?? gt`Current version of the application.`);
+    updateState?.status === "manual" && updateState.availableVersion && !updatesDenial ? (
+      <>
+        {gt`Update ${{ version: updateState.availableVersion }} available`}.{" "}
+        {messages(manualUpdateGuidance)}{" "}
+        <Button
+          size="xs"
+          variant="link"
+          onClick={() =>
+            void ensureLocalApi().shell.openExternal(desktopDownloadPage(updateState.channel))
+          }
+        >
+          <T>Open downloads</T>
+        </Button>
+      </>
+    ) : updateState?.enabled === false && disabledReason === null ? (
+      messages(manualUpdateGuidance)
+    ) : action === "download" || action === "install" ? (
+      gt`Update available.`
+    ) : (
+      (disabledReason ?? gt`Current version of the application.`)
+    );
 
   return (
     <>
@@ -1949,6 +1968,138 @@ function PromptSuggestionsRow() {
 /** The Providers panel can render without a settings scope, as its tests do; this row needs one. */
 export function CompactIdleThreadsRow() {
   return useOptionalSettingsScope() === null ? null : <ScopedCompactIdleThreadsRow />;
+}
+
+const AUTO_COMPACT_THRESHOLD_PRESETS: ReadonlyArray<{
+  readonly value: string;
+  readonly percent: number | null;
+}> = [
+  { value: "default", percent: null },
+  { value: "70", percent: 70 },
+  { value: "75", percent: 75 },
+  { value: "80", percent: 80 },
+  { value: "85", percent: 85 },
+  { value: "90", percent: 90 },
+  { value: "95", percent: 95 },
+];
+
+export function UniversalAutoCompactRows() {
+  return useOptionalSettingsScope() === null ? null : <ScopedUniversalAutoCompactRows />;
+}
+
+function ScopedUniversalAutoCompactRows() {
+  const setting = useSearchableSetting();
+  const gt = useGT();
+  const settings = useScopedSettings();
+  const updateSettings = useUpdateScopedSettings();
+  const mixedEnabled = useScopedSettingsMixed(["autoCompactEnabled"]);
+  const mixedThreshold = useScopedSettingsMixed(["autoCompactThresholdPercent"]);
+
+  const thresholdValue =
+    settings.autoCompactThresholdPercent === null
+      ? "default"
+      : String(settings.autoCompactThresholdPercent);
+  const thresholdOptions =
+    settings.autoCompactThresholdPercent !== null &&
+    !AUTO_COMPACT_THRESHOLD_PRESETS.some(
+      (preset) => preset.percent === settings.autoCompactThresholdPercent,
+    )
+      ? [
+          ...AUTO_COMPACT_THRESHOLD_PRESETS,
+          {
+            value: String(settings.autoCompactThresholdPercent),
+            percent: settings.autoCompactThresholdPercent,
+          },
+        ]
+      : AUTO_COMPACT_THRESHOLD_PRESETS;
+
+  return (
+    <>
+      <SettingsRow
+        serverScoped
+        settingKeys={["autoCompactEnabled"]}
+        mixed={mixedEnabled}
+        {...setting("auto-compact-enabled")}
+        description={gt`Automatically compact conversation context across supported agents. Delegates natively to Claude Code and Codex, and triggers /compact or /compress after runs for Gemini, Antigravity, Kiro, Pi, and OpenCode.`}
+        resetAction={
+          settings.autoCompactEnabled !== DEFAULT_UNIFIED_SETTINGS.autoCompactEnabled ? (
+            <SettingResetButton
+              ariaLabel={gt`Reset auto-compact context to default`}
+              onClick={() =>
+                updateSettings({
+                  autoCompactEnabled: DEFAULT_UNIFIED_SETTINGS.autoCompactEnabled,
+                })
+              }
+            />
+          ) : null
+        }
+        control={
+          <Switch
+            checked={settings.autoCompactEnabled}
+            onCheckedChange={(checked) => updateSettings({ autoCompactEnabled: Boolean(checked) })}
+            aria-label={gt`Auto-compact context`}
+          />
+        }
+      />
+      <SettingsRow
+        serverScoped
+        settingKeys={["autoCompactThresholdPercent"]}
+        mixed={mixedThreshold}
+        {...setting("auto-compact-threshold")}
+        description={gt`Context window percentage for auto-compaction on this host. Claude Code uses CLAUDE_AUTOCOMPACT_PCT_OVERRIDE natively (unless per-instance autoCompactWindow is set); other compatible agents trigger /compact or /compress once usage reaches this threshold.`}
+        resetAction={
+          settings.autoCompactThresholdPercent !==
+          DEFAULT_UNIFIED_SETTINGS.autoCompactThresholdPercent ? (
+            <SettingResetButton
+              ariaLabel={gt`Reset auto-compact threshold to default`}
+              onClick={() =>
+                updateSettings({
+                  autoCompactThresholdPercent: DEFAULT_UNIFIED_SETTINGS.autoCompactThresholdPercent,
+                })
+              }
+            />
+          ) : null
+        }
+        control={
+          <Select
+            disabled={!settings.autoCompactEnabled}
+            value={mixedThreshold ? null : thresholdValue}
+            onValueChange={(value) => {
+              const preset = AUTO_COMPACT_THRESHOLD_PRESETS.find(
+                (candidate) => candidate.value === value,
+              );
+              if (preset) {
+                updateSettings({ autoCompactThresholdPercent: preset.percent });
+              }
+            }}
+          >
+            <SelectTrigger
+              size="sm"
+              className="w-full sm:w-56"
+              aria-label={gt`Auto-compact threshold`}
+            >
+              <SelectValue>
+                {(value: string | null) =>
+                  value === null
+                    ? gt`Mixed`
+                    : value === "default"
+                      ? gt`Provider default`
+                      : `${value}%`
+                }
+              </SelectValue>
+            </SelectTrigger>
+            <SelectPopup align="end" alignItemWithTrigger={false}>
+              {thresholdOptions.map((preset) => (
+                <SelectItem hideIndicator key={preset.value} value={preset.value}>
+                  {preset.percent === null ? gt`Provider default` : `${preset.percent}%`}
+                </SelectItem>
+              ))}
+            </SelectPopup>
+          </Select>
+        }
+      />
+    </>
+  );
 }
 
 const IDLE_COMPACTION_MODE_LABELS: Record<IdleCompactionMode, string | Msg> = {

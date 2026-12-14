@@ -61,6 +61,22 @@ and permission claims match what the protocol can enforce.
   Turn start republishes `runtime.providerSession`, so a phase that spans it must be on that record.
 - **Reject conversation rollback before touching files** when the provider cannot roll back its
   conversation (see [checkpoints](./01_architecture.md#turn-completion-and-checkpoints)).
+- **Auto-compaction follows each provider's native mechanism.** Never fire an external post-turn
+  `/compact` on a provider that already consumes the host policy natively, or you will cause double
+  compaction and prompt-cache churn:
+  - **Claude Code** receives `DISABLE_AUTO_COMPACT=1` (when disabled) or
+    `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (when a host percentage is set without an explicit
+    `autoCompactWindow` or user env override) natively in
+    [ClaudeAdapterV2.ts](../../apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts).
+    `UniversalAutoCompactService` skips `claudeAgent` so Claude's native compaction,
+    `IdleCompactionService`, and `BackgroundCompactionService` never conflict.
+  - **Codex** receives `model_auto_compact_token_limit: 0` when auto-compact is disabled in
+    [CodexAdapterV2.ts](../../apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts).
+  - **ACP agents (Antigravity, Gemini CLI, Kiro), Pi, OpenCode, Cursor, Muse** have no single
+    universal env var; [UniversalAutoCompactService.ts](../../apps/server/src/orchestration-v2/UniversalAutoCompactService.ts)
+    triggers `/compact` or `/compress` (Gemini CLI) after completed runs only when advertised in
+    `slashCommands`, with stale-usage and post-compaction growth guards to prevent loops. Agents
+    advertising neither command are skipped rather than sent raw chat text.
 
 ## Process, setup, and security boundaries
 
@@ -88,7 +104,11 @@ in tests.
 
 Prove adapter behavior with replay fixtures recorded from the real provider and replayed through the
 real orchestrator, adapter, and projections. Hand-written protocol frames guess at wire behavior; use
-unit tests for pure logic and failure paths a real provider cannot trigger on demand.
+unit tests for pure logic and failure paths a real provider cannot trigger on demand. Drive new
+adapter tests through `@t3tools/provider-testing/adapterHarness`, wire every `ProviderAdapterV2`
+into `@t3tools/provider-testing/adapterContract` for shared lifecycle and fault conformance, and
+reuse `@t3tools/provider-acp/testing` (`makeAcpContractDriver`, `AcpScript`) across ACP flavors
+instead of copying runtime stubs or JSON-RPC frame builders.
 
 Traps that have broken multiple adapters:
 

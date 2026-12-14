@@ -564,7 +564,11 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Thread groups"),
     to: "/settings/labs",
     scope: "environment-defaults",
-    searchTerms: [msg("beta group related threads sidebar machines")],
+    searchTerms: [
+      msg(
+        "beta group related threads sidebar machines add to group move to group organize by topic projects forks subagents",
+      ),
+    ],
   },
   {
     id: "boring-sidebar-multiline",
@@ -807,6 +811,20 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/providers",
     scope: "environment-defaults",
     searchTerms: [msg("claude context compaction idle cache tokens usage summary resume")],
+  },
+  {
+    id: "auto-compact-enabled",
+    title: msg("Auto-compact context"),
+    to: "/settings/providers",
+    scope: "environment-defaults",
+    searchTerms: [msg("universal auto compact compaction context window tokens providers")],
+  },
+  {
+    id: "auto-compact-threshold",
+    title: msg("Auto-compact threshold"),
+    to: "/settings/providers",
+    scope: "environment-defaults",
+    searchTerms: [msg("universal auto compact threshold percent context window tokens")],
   },
   {
     id: "auto-settle-merged-threads",
