@@ -113,6 +113,10 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.threadHandoffAdopt]: AuthOrchestrationOperateScope,
   // Send stores and sends a report from a thread's turn: the bar of running that thread.
   [WS_METHODS.agentFeedbackAnswerRequest]: AuthOrchestrationOperateScope,
+  // AI Memory configuration changes external provider endpoints, CLI binaries, or credentials.
+  [WS_METHODS.aiMemoryUpdateConfig]: AuthProvidersManageScope,
+  [WS_METHODS.aiMemoryTestConnection]: AuthProvidersManageScope,
+  [WS_METHODS.aiMemorySetProjectLink]: AuthProvidersManageScope,
 } as const;
 export type ClientGuardedRpcTag = keyof typeof CLIENT_GUARDED_RPC_SCOPES;
 
@@ -147,6 +151,13 @@ export function clientRpcRequiredScopes(
   }
   // Checking a secret source resolves a caller-named reference and applies it to providers.
   if (method === WS_METHODS.serverCheckSecretSource) {
+    return [AuthSettingsWriteScope, AuthProvidersManageScope];
+  }
+  if (
+    method === WS_METHODS.aiMemoryUpdateConfig ||
+    method === WS_METHODS.aiMemoryTestConnection ||
+    method === WS_METHODS.aiMemorySetProjectLink
+  ) {
     return [AuthSettingsWriteScope, AuthProvidersManageScope];
   }
   return Object.hasOwn(CLIENT_GUARDED_RPC_SCOPES, method)

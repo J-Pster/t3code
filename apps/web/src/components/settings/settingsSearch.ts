@@ -564,7 +564,11 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Thread groups"),
     to: "/settings/labs",
     scope: "environment-defaults",
-    searchTerms: [msg("beta group related threads sidebar machines")],
+    searchTerms: [
+      msg(
+        "beta group related threads sidebar machines add to group move to group organize by topic projects forks subagents",
+      ),
+    ],
   },
   {
     id: "boring-sidebar-multiline",
@@ -1275,6 +1279,20 @@ const SETTINGS_SEARCH_ITEMS = [
       msg("tools mcp server add edit remove sign in sign out oauth gateway connector token revoke"),
       msg("import mcp servers claude codex grok cursor kiro antigravity config"),
     ],
+  },
+  {
+    id: "ai-memory",
+    title: msg("AI Memory (Akita)"),
+    to: "/settings/tools",
+    targetId: "ai-memory",
+    searchTerms: [msg("akita ai memory wiki knowledge persistent context cli http endpoint token")],
+  },
+  {
+    id: "ai-memory-links",
+    title: msg("Project memory links"),
+    to: "/settings/tools",
+    targetId: "ai-memory-links",
+    searchTerms: [msg("ai-memory.toml auto-link git remote multi-root workspace project slug")],
   },
   {
     id: "agent-browser-access",
