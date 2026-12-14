@@ -2551,7 +2551,7 @@ describe("CodexAdapterV2 compaction, hooks, audio, effort & thread resume", () =
       );
       yield* harness.awaitEventOf(
         "provider_session.updated",
-        () => harness.eventsOf("provider_session.updated").length >= 4,
+        () => harness.eventsOf("provider_session.updated").length >= 6,
       );
       const phases = harness
         .eventsOf("provider_session.updated")
@@ -2561,6 +2561,8 @@ describe("CodexAdapterV2 compaction, hooks, audio, effort & thread resume", () =
             : `${event.providerSession.startupPhase} for ${event.providerSession.startupPhaseThreadId}`,
         );
       assert.deepEqual(phases, [
+        `connecting for ${thread.threadId}`,
+        null,
         `resume for ${thread.threadId}`,
         null,
         `resume for ${explicitThreadId}`,
