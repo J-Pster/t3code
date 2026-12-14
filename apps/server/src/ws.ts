@@ -22,6 +22,7 @@ import * as PeerClientPairing from "./peer/PeerClientPairing.ts";
 import * as PeerLinkRequests from "./peer/PeerLinkRequests.ts";
 import * as PeerLinks from "./peer/PeerLinks.ts";
 import * as PeerThreadRelay from "./peer/PeerThreadRelay.ts";
+import * as AiMemoryService from "./memory/AiMemoryService.ts";
 import * as ThreadHandoff from "./peer/handoff/ThreadHandoff.ts";
 
 import * as DateTime from "effect/DateTime";
@@ -104,6 +105,7 @@ import {
   ProjectSearchEntriesError,
   ProjectWriteFileError,
   ProjectMutationError,
+  AiMemoryError,
   ProviderUploadFeedbackError,
   ProviderSetupError,
   RelayClientInstallFailedError,
@@ -2202,6 +2204,18 @@ export const layerWsRpc = (
       const peerThreadRelay = yield* PeerThreadRelay.PeerThreadRelay;
       const peerClientPairing = yield* PeerClientPairing.PeerClientPairing;
       const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
+      const aiMemoryOption = yield* Effect.serviceOption(AiMemoryService.AiMemoryService);
+      const requireAiMemory = () =>
+        Effect.fromOption(aiMemoryOption).pipe(
+          Effect.tapError((cause) => Effect.logDebug("AiMemoryService is not provided", { cause })),
+          Effect.mapError(
+            () =>
+              new AiMemoryError({
+                code: "storage_error",
+                detail: "AI Memory service is not available on this server.",
+              }),
+          ),
+        );
       const startup = yield* ServerRuntimeStartup.ServerRuntimeStartup;
       const workspaceEntries = yield* WorkspaceEntries.WorkspaceEntries;
       const workspaceFolders = yield* WorkspaceFolders.WorkspaceFolders;
@@ -4784,6 +4798,22 @@ export const layerWsRpc = (
               Stream.concat(Stream.make(latest), changes),
             ),
           ),
+        [WS_METHODS.aiMemoryGetSnapshot]: () =>
+          Effect.flatMap(requireAiMemory(), (service) => service.getSnapshot()),
+        [WS_METHODS.aiMemoryUpdateConfig]: (input) =>
+          Effect.flatMap(requireAiMemory(), (service) => service.updateConfig(input)),
+        [WS_METHODS.aiMemoryTestConnection]: () =>
+          Effect.flatMap(requireAiMemory(), (service) => service.testConnection()),
+        [WS_METHODS.aiMemorySetProjectLink]: (input) =>
+          Effect.flatMap(requireAiMemory(), (service) => service.setProjectLink(input)),
+        [WS_METHODS.aiMemoryResolveProjectLink]: (input) =>
+          Effect.flatMap(requireAiMemory(), (service) => service.resolveProjectLink(input)),
+        [WS_METHODS.aiMemoryQuery]: (input) =>
+          Effect.flatMap(requireAiMemory(), (service) => service.query(input)),
+        [WS_METHODS.aiMemoryRecent]: (input) =>
+          Effect.flatMap(requireAiMemory(), (service) => service.recent(input)),
+        [WS_METHODS.aiMemoryReadPage]: (input) =>
+          Effect.flatMap(requireAiMemory(), (service) => service.readPage(input)),
       });
       const splitHandlers: Pick<typeof handlers, SplitWsRpc["_tag"]> = handlers;
       const otherHandlers: Pick<typeof handlers, Exclude<ServerWsRpc, SplitWsRpc>["_tag"]> =
@@ -4817,6 +4847,7 @@ export const layer = Layer.unwrap(
     const peerThreadRelay = yield* PeerThreadRelay.PeerThreadRelay;
     const peerClientPairing = yield* PeerClientPairing.PeerClientPairing;
     const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
+    const aiMemoryOption = yield* Effect.serviceOption(AiMemoryService.AiMemoryService);
     const sql = yield* SqlClient.SqlClient;
     return HttpRouter.add(
       "GET",
@@ -4939,6 +4970,11 @@ export const layer = Layer.unwrap(
               Layer.provide(Layer.succeed(PeerThreadRelay.PeerThreadRelay, peerThreadRelay)),
               Layer.provide(Layer.succeed(PeerClientPairing.PeerClientPairing, peerClientPairing)),
               Layer.provide(Layer.succeed(ThreadHandoff.ThreadHandoff, threadHandoff)),
+              Layer.provide(
+                Option.isSome(aiMemoryOption)
+                  ? Layer.succeed(AiMemoryService.AiMemoryService, aiMemoryOption.value)
+                  : Layer.empty,
+              ),
               Layer.provide(
                 SourceControlDiscovery.layer.pipe(
                   Layer.provide(

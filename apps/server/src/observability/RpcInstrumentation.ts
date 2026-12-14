@@ -287,6 +287,14 @@ const RPC_AGGREGATES = {
   [WS_METHODS.subscribeServerConfig]: "server",
   [WS_METHODS.subscribeServerLifecycle]: "server",
   [WS_METHODS.subscribeAuthAccess]: "auth",
+  [WS_METHODS.aiMemoryGetSnapshot]: "aiMemory",
+  [WS_METHODS.aiMemoryUpdateConfig]: "aiMemory",
+  [WS_METHODS.aiMemoryTestConnection]: "aiMemory",
+  [WS_METHODS.aiMemorySetProjectLink]: "aiMemory",
+  [WS_METHODS.aiMemoryResolveProjectLink]: "aiMemory",
+  [WS_METHODS.aiMemoryQuery]: "aiMemory",
+  [WS_METHODS.aiMemoryRecent]: "aiMemory",
+  [WS_METHODS.aiMemoryReadPage]: "aiMemory",
 } as const satisfies Readonly<Record<WsRpcMethod, string>>;
 
 const RPC_SPAN_PREFIX = "ws.rpc";
