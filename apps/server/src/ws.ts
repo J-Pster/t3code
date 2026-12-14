@@ -2,6 +2,7 @@ import {
   AgentToolsListError,
   GitCommandError,
   OrchestrationDispatchCommandError,
+  WakaTimeError,
 } from "@t3tools/contracts";
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- A synchronous digest inside the pure provider mapping.
 import * as NodeCrypto from "node:crypto";
@@ -23,6 +24,7 @@ import * as PeerLinkRequests from "./peer/PeerLinkRequests.ts";
 import * as PeerLinks from "./peer/PeerLinks.ts";
 import * as PeerThreadRelay from "./peer/PeerThreadRelay.ts";
 import * as ThreadHandoff from "./peer/handoff/ThreadHandoff.ts";
+import * as WakaTimeService from "./wakatime/WakaTimeService.ts";
 
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
@@ -2202,6 +2204,18 @@ export const layerWsRpc = (
       const peerThreadRelay = yield* PeerThreadRelay.PeerThreadRelay;
       const peerClientPairing = yield* PeerClientPairing.PeerClientPairing;
       const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
+      const wakatimeOption = yield* Effect.serviceOption(WakaTimeService.WakaTimeService);
+      const requireWakaTime = () =>
+        Effect.fromOption(wakatimeOption).pipe(
+          Effect.tapError((cause) => Effect.logDebug("WakaTimeService is not provided", { cause })),
+          Effect.mapError(
+            () =>
+              new WakaTimeError({
+                code: "storage_error",
+                detail: "WakaTime service is not available on this server.",
+              }),
+          ),
+        );
       const startup = yield* ServerRuntimeStartup.ServerRuntimeStartup;
       const workspaceEntries = yield* WorkspaceEntries.WorkspaceEntries;
       const workspaceFolders = yield* WorkspaceFolders.WorkspaceFolders;
@@ -3758,6 +3772,18 @@ export const layerWsRpc = (
             Effect.andThen(threadHandoff.cancel(input)),
             Effect.as({}),
           ),
+        [WS_METHODS.wakatimeGetSnapshot]: () =>
+          requireWakaTime().pipe(Effect.flatMap((service) => service.getSnapshot())),
+        [WS_METHODS.wakatimeUpdateConfig]: (input) =>
+          requireWakaTime().pipe(Effect.flatMap((service) => service.updateConfig(input))),
+        [WS_METHODS.wakatimeTestConnection]: () =>
+          requireWakaTime().pipe(Effect.flatMap((service) => service.testConnection())),
+        [WS_METHODS.wakatimeRecordHeartbeat]: (input) =>
+          requireWakaTime().pipe(Effect.flatMap((service) => service.recordHeartbeat(input))),
+        [WS_METHODS.wakatimeFlushQueue]: () =>
+          requireWakaTime().pipe(Effect.flatMap((service) => service.flushQueue())),
+        [WS_METHODS.wakatimeRefreshToday]: (input) =>
+          requireWakaTime().pipe(Effect.flatMap((service) => service.refreshToday(input))),
         [WS_METHODS.serverGetSettings]: (_input) =>
           Effect.map(serverSettings.getSettings, (settings) =>
             ServerSettings.redactServerSettingsForClient(settings, settingsClient),
@@ -4817,6 +4843,7 @@ export const layer = Layer.unwrap(
     const peerThreadRelay = yield* PeerThreadRelay.PeerThreadRelay;
     const peerClientPairing = yield* PeerClientPairing.PeerClientPairing;
     const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
+    const wakatimeOption = yield* Effect.serviceOption(WakaTimeService.WakaTimeService);
     const sql = yield* SqlClient.SqlClient;
     return HttpRouter.add(
       "GET",
@@ -4939,6 +4966,11 @@ export const layer = Layer.unwrap(
               Layer.provide(Layer.succeed(PeerThreadRelay.PeerThreadRelay, peerThreadRelay)),
               Layer.provide(Layer.succeed(PeerClientPairing.PeerClientPairing, peerClientPairing)),
               Layer.provide(Layer.succeed(ThreadHandoff.ThreadHandoff, threadHandoff)),
+              Layer.provide(
+                Option.isSome(wakatimeOption)
+                  ? Layer.succeed(WakaTimeService.WakaTimeService, wakatimeOption.value)
+                  : Layer.empty,
+              ),
               Layer.provide(
                 SourceControlDiscovery.layer.pipe(
                   Layer.provide(

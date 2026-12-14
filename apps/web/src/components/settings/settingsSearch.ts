@@ -813,6 +813,20 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("claude context compaction idle cache tokens usage summary resume")],
   },
   {
+    id: "wakatime-tracking",
+    title: msg("Hour Tracking (WakaTime)"),
+    to: "/settings/tools",
+    scope: "environment-defaults",
+    searchTerms: [msg("wakatime wakapi hours time tracking heartbeat offline queue oauth api key")],
+  },
+  {
+    id: "wakatime-relay",
+    title: msg("WakaTime Relay Mode"),
+    to: "/settings/tools",
+    scope: "environment-defaults",
+    searchTerms: [msg("wakatime relay multi root rotation weights projects")],
+  },
+  {
     id: "auto-settle-merged-threads",
     title: msg("Auto-settle merged threads"),
     to: "/settings/threads",
